@@ -117,7 +117,12 @@ window.RACI_STAGES = [
         "sentence": "Helps analyze existing documentation, identify research gaps, generate hypotheses, and organize research materials.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "Before finalizing the research plan.",
+          "how": "Give an approved AI tool the brief, existing findings and constraints. Ask for an evidence-gap matrix, research questions and draft interview prompts. Have the researcher validate the plan.",
+          "why": "Start with the unanswered questions rather than repeating research or mistaking assumptions for evidence."
+        }
       }
     ]
   },
@@ -234,7 +239,12 @@ window.RACI_STAGES = [
         "sentence": "Assists with synthesis, thematic analysis, insight generation, and identifying missing perspectives.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "After interviews, observation and analysis; before prioritizing opportunities.",
+          "how": "Use approved, de-identified notes. Ask AI to cluster themes, cite the underlying observations, flag contradictory evidence and distinguish facts from hypotheses. Verify each theme against the source.",
+          "why": "Accelerate synthesis while making evidence and uncertainty easier to trace."
+        }
       }
     ]
   },
@@ -356,7 +366,12 @@ window.RACI_STAGES = [
         "sentence": "Identifies requirement gaps, generates edge cases, and checks consistency across requirements.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "Before the team commits to requirements or story scope.",
+          "how": "Feed the agreed journeys, constraints and acceptance criteria into AI. Request a coverage matrix for happy paths, empty/loading/error states, permissions and accessibility. Review missing items with PM, engineering and QA.",
+          "why": "Find expensive omissions early, before design and implementation diverge."
+        }
       }
     ]
   },
@@ -472,7 +487,12 @@ window.RACI_STAGES = [
         "sentence": "Generates alternatives, critiques concepts, explores interaction patterns, and accelerates prototyping.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "Once the problem and design constraints are agreed.",
+          "how": "Ask AI to propose three distinctly different interaction or IA approaches and explain their tradeoffs. Prototype the strongest directions using approved components and review them against research.",
+          "why": "Broaden exploration without committing to the first plausible solution."
+        }
       }
     ]
   },
@@ -534,7 +554,12 @@ window.RACI_STAGES = [
         "sentence": "Accelerates design alternatives, content exploration, design critique, and state coverage.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "While developing high-fidelity flows and content.",
+          "how": "Provide approved components, content guidelines and state requirements; generate alternative layouts or copy, then ask for a state-by-state critique. Validate brand, accessibility and content with the team.",
+          "why": "Reduce repetitive production work and catch inconsistencies across screens."
+        }
       }
     ]
   },
@@ -650,7 +675,12 @@ window.RACI_STAGES = [
         "sentence": "Helps generate testing scenarios, synthesize observations, and identify recurring usability problems.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "Preparing test scenarios and again after real sessions.",
+          "how": "Draft neutral tasks and probes from research objectives. After testing, summarize de-identified observations with source references and separate observed behavior from interpretation. The researcher verifies the synthesis.",
+          "why": "Improve test coverage and synthesis speed without substituting AI for real participants."
+        }
       }
     ]
   },
@@ -822,7 +852,12 @@ window.RACI_STAGES = [
         "sentence": "Compares specifications against requirements and identifies missing states or inconsistencies.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "Before handing off designs and stories to engineering.",
+          "how": "Compare final Figma specs, approved copy and stories in an approved environment. Ask for a traceable gap list covering missing states, broken links and mismatched acceptance criteria. Resolve gaps with the owners.",
+          "why": "Reduce ambiguity, avoid handoff rework and give engineering a clearer definition of done."
+        }
       }
     ]
   },
@@ -883,7 +918,12 @@ window.RACI_STAGES = [
         "sentence": "Assists with code analysis, test generation, documentation, and implementation checks.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "During implementation, after the team has agreed on the technical approach.",
+          "how": "Use an approved coding assistant with the relevant component contracts and acceptance criteria to draft implementation or tests. Review the diff, run the test suite and check accessibility and security before merging.",
+          "why": "Accelerate repetitive development and improve testability without bypassing technical review."
+        }
       }
     ]
   },
@@ -945,7 +985,12 @@ window.RACI_STAGES = [
         "sentence": "Generates additional test scenarios and identifies potential gaps in test coverage.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "Before release sign-off, once functional tests are defined.",
+          "how": "Supply the requirements and existing test matrix. Ask for boundary cases, permission failures, keyboard/focus behavior, recovery paths and regression gaps. QA executes and verifies the resulting cases.",
+          "why": "Catch uncommon but high-impact defects that routine happy-path testing can miss."
+        }
       }
     ]
   },
@@ -1074,7 +1119,12 @@ window.RACI_STAGES = [
         "sentence": "Helps analyze feedback, identify patterns, and surface potential improvements.",
         "badges": [
           "Responsible · Supporting"
-        ]
+        ],
+        "ai": {
+          "when": "When sufficient post-launch feedback and metrics have accumulated.",
+          "how": "Use approved aggregate metrics and de-identified feedback to cluster issues, compare results with baselines and suggest follow-up research. Validate signals with analytics and product owners.",
+          "why": "Turn scattered feedback into evidence-backed next steps instead of reacting to isolated complaints."
+        }
       }
     ]
   }
