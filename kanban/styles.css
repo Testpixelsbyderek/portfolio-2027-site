@@ -88,3 +88,9 @@
 .standalone-label svg{width:13px;height:13px}
 .standalone-text{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
 @media(max-width:720px){.heading-actions{width:100%}.heading-actions .btn{flex:1}.board .column.column-compact{flex-basis:48px;width:48px}}
+
+/* Size the stage-jump control to its resting label, not its longest menu option. */
+.jump-control{position:relative;display:inline-grid;flex:0 0 auto;max-width:100%;font:inherit;line-height:1.2}
+.jump-control::before{content:"Jump to stage";visibility:hidden;white-space:nowrap;padding:0 34px 0 12px;border:1px solid transparent;height:40px;box-sizing:border-box}
+.toolbar .jump-control #jump{position:absolute;inset:0;width:100%;min-width:0;max-width:100%;flex:none}
+@media(max-width:720px){.jump-control{font-size:16px}}
