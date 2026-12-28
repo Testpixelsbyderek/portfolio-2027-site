@@ -103,3 +103,49 @@ body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-he
   transform: scale(1.03);
   transform-origin: center;
 }
+
+/* Case study navigation: shared gutters, centered links, and a true back action. */
+.portfolio-case-page .portfolio-nav nav {
+  max-width:1160px;
+  display:grid;
+  grid-template-columns:40px minmax(0,1fr) auto minmax(0,1fr) 40px;
+  gap:8px;
+  align-items:center;
+}
+.portfolio-case-page .portfolio-nav-home {
+  grid-column:1 / 3; justify-self:start;
+  display:inline-flex; align-items:center; gap:6px; min-height:40px;
+  font-weight:500; line-height:1.4;
+}
+.portfolio-case-page .portfolio-nav-home::before,
+.playground-sheet:has(.case-study) .playground-sheet-close::before {
+  content:""; flex:none; width:16px; height:16px; background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m15 18-6-6 6-6' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.portfolio-case-page .portfolio-nav-links {grid-column:3; justify-self:center; flex:none!important;}
+.portfolio-case-page .portfolio-nav .portfolio-resume {grid-column:4; justify-self:end; margin:0;}
+.portfolio-case-page .portfolio-nav nav > .is-nav-action {grid-column:5; margin:0; justify-self:end;}
+@media(max-width:900px){
+  .portfolio-case-page .portfolio-nav nav {grid-template-columns:minmax(0,1fr) auto 40px; gap:8px;}
+  .portfolio-case-page .portfolio-nav-home {grid-column:1; grid-row:1;}
+  .portfolio-case-page .portfolio-nav .portfolio-resume {grid-column:2; grid-row:1;}
+  .portfolio-case-page .portfolio-nav nav > .is-nav-action {grid-column:3; grid-row:1;}
+  .portfolio-case-page .portfolio-nav-links {grid-column:1 / -1; grid-row:2; justify-self:start; justify-content:flex-start; gap:4px clamp(12px,3vw,30px);}
+}
+.case-study .case-hero {align-items:start;}
+.case-study .case-hero-media {margin:0; align-self:start;}
+.case-study .case-intro {align-self:start;}
+/* Grid child routes are a case-study sheet. Keep its navigation inside the sheet. */
+.playground-sheet:has(.case-study) .playground-sheet-toolbar {
+  justify-content:space-between; align-items:center; gap:8px;
+  padding-inline:clamp(16px,4vw,36px);
+}
+.playground-sheet:has(.case-study) .playground-sheet-close {
+  display:inline-flex; align-items:center; justify-content:flex-start; gap:6px;
+  width:auto; min-height:40px; padding:0; background:transparent; color:#343d4f;
+  border-radius:8px; font:500 13px/1.4 Poppins,sans-serif;
+}
+.playground-sheet:has(.case-study) .playground-sheet-close svg {display:none;}
+.playground-sheet:has(.case-study) .playground-sheet-close::after {content:"Back";}
+.portfolio-version-switch.is-sheet-action {gap:8px;}
+.portfolio-version-switch.is-sheet-action > .portfolio-resume {font:inherit;}
