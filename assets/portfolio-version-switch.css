@@ -223,3 +223,55 @@ body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-he
     gap:4px clamp(12px,3vw,30px);
   }
 }
+
+/* Classic case-study logos: identical 208 x 64 reserved box, optical sizing
+   and the same approved brand palette used by the Playground wordmarks. */
+@supports (mask-image: url("")) {
+  .portfolio-case-page .case-intro:has(> .case-logo) {
+    position:relative;
+    --logo-box-width:208px;
+    --logo-box-height:64px;
+    --brand-shift:0px;
+  }
+  .portfolio-case-page .case-intro > .case-logo {
+    width:var(--logo-box-width);
+    height:var(--logo-box-height);
+    max-width:100%;
+    max-height:none;
+    object-fit:contain;
+    object-position:left center;
+    opacity:0;
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo)::before {
+    content:"";
+    position:absolute;
+    pointer-events:none;
+    left:0;
+    top:calc((var(--logo-box-height) - var(--brand-height)) / 2 + var(--brand-shift));
+    width:var(--brand-width);
+    height:var(--brand-height);
+    max-width:100%;
+    background:var(--brand-ink);
+    mask:var(--brand-mark) left center / contain no-repeat;
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo[alt="Empower"]) {
+    --brand-mark:url("/media/6s49BP4awNcNEMssMeyMWYsZBr8-ca48dad1.png");
+    --brand-width:128px; --brand-height:54px;
+    --brand-ink:linear-gradient(to bottom,#DB1830 0% 63%,#002554 63% 100%);
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo[alt="Chick-fil-A"]) {
+    --brand-mark:url("/media/IbpC8td8diUjLX5tX9v4Cp54q34-55640518.png");
+    --brand-width:140px; --brand-height:60px;
+    --brand-ink:#C8102E;
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo[alt="Motive"]) {
+    --brand-mark:url("/media/5sJiyr68JGdMy9iOHyPEx3LN1s-a31844b0.png");
+    --brand-width:148px; --brand-height:44px; --brand-shift:4px;
+    --brand-ink:#18273A;
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo[alt="CHG Healthcare"]) {
+    --brand-mark:url("/media/tGIHTRyqSQ0dZmG42jc0p02wis-f4cbe3a9.png");
+    --brand-width:208px; --brand-height:33px;
+    --brand-ink:linear-gradient(to right,#F5811E 0% 15.4%,#81BA41 15.4% 29.8%,#00A4E3 29.8% 45.3%,#54565B 45.3% 100%);
+  }
+}
