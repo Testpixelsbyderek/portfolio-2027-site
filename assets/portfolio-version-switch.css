@@ -149,3 +149,10 @@ body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-he
 .playground-sheet:has(.case-study) .playground-sheet-close::after {content:"Back";}
 .portfolio-version-switch.is-sheet-action {gap:8px;}
 .portfolio-version-switch.is-sheet-action > .portfolio-resume {font:inherit;}
+
+/* Three portfolio modes share one responsive splash. */
+.version-chooser {width:min(100%,620px);}
+.version-chooser .version-options {grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,600px);gap:clamp(8px,2.6vw,20px);}
+.version-icon-carousel {display:block;width:clamp(56px,12vw,84px);}
+.version-icon-carousel svg {display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+@media(max-width:480px){.version-chooser .version-card {padding:10px;border-radius:16px;} .version-chooser .version-icon {width:min(100%,56px);} .version-chooser .version-option p {font-size:10px;}}
