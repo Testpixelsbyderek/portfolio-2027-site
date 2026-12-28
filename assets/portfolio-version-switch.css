@@ -3,11 +3,6 @@
 .portfolio-version-switch .version-switch-trigger:hover,.portfolio-version-switch .version-switch-trigger[aria-expanded=true]{background:rgb(52 61 79 / 10%)}
 .version-switch-trigger svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
 .version-switch-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
-.portfolio-nav nav>.portfolio-version-switch{margin-left:-12px}
-.portfolio-nav nav:has(>.portfolio-version-switch)>.portfolio-nav-links{flex:1}
-.portfolio-version-switch.is-floating{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(clamp(16px,4vw,40px),calc((100vw - 1200px)/2 + 40px));z-index:12}
-.portfolio-version-switch.is-floating .version-switch-trigger{background:#f5f5f6}
-body:has(.playground-sheet-backdrop) .portfolio-version-switch.is-floating,body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-floating{visibility:hidden}
 .version-switch-menu{position:absolute;box-sizing:border-box;right:0;top:calc(100% + 8px);width:190px;padding:5px;background:#fff;border:1px solid #e3e5e8;border-radius:11px;box-shadow:0 7px 24px #343d4f17;animation:version-switch-in .16s ease-out;transform-origin:top right}
 .version-switch-menu[hidden]{display:none!important}
 .version-switch-menu a{box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px;color:#343d4f;text-decoration:none;border-radius:7px;white-space:nowrap;line-height:1.4}
@@ -17,5 +12,61 @@ body:has(.playground-sheet-backdrop) .portfolio-version-switch.is-floating,body:
 .version-switch-current{margin-left:auto;color:#343d4f;font-size:13px}
 .version-switch-trigger:focus-visible,.version-switch-menu a:focus-visible{outline:2px solid #20ad8a;outline-offset:2px}
 @keyframes version-switch-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(max-width:720px){.portfolio-nav nav:has(>.portfolio-version-switch)>.portfolio-nav-links{flex:1 0 100%}.portfolio-nav nav:has(>.portfolio-version-switch)>.portfolio-resume{margin-left:auto}.portfolio-nav nav>.portfolio-version-switch{margin-left:-8px}}
 @media(prefers-reduced-motion:reduce){.version-switch-menu,.version-switch-trigger svg{animation:none;transition:none}}
+
+/* Classic hero: one shared content width for the copy, action and collage.
+   Keep the original artwork cap and responsive page gutters. */
+#main .framer-HlID3 [data-framer-name="Frame 138512"] {
+  --hero-content-width: 1120px;
+  padding-inline: max(clamp(16px, 5vw, 100px), calc((100% - var(--hero-content-width)) / 2));
+  box-sizing: border-box;
+}
+#main .framer-HlID3 [data-framer-name="Frame 138512"] [data-framer-name="Frame 135182"] {
+  max-width: min(100%, var(--hero-content-width));
+  margin-inline: auto;
+}
+#main .framer-HlID3 [data-framer-name="Frame 138512"] > [data-framer-component-type="RichTextContainer"] {
+  width: min(100%, 850px);
+}
+#main .framer-HlID3 .portfolio-hero-resume-anchor {
+  position: relative;
+  overflow: visible;
+}
+.portfolio-hero-resume-anchor > .portfolio-version-switch.is-hero-action {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 0;
+  height: 100%;
+  align-items: center;
+}
+.portfolio-hero-resume-anchor > .portfolio-version-switch .version-switch-trigger {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+}
+.portfolio-hero-resume-anchor .version-switch-menu { left: 0; right: auto; transform-origin: top left; }
+@media(max-width: 375px) {
+  .portfolio-hero-resume-anchor .version-switch-menu { left: -48px; right: auto; }
+}
+/* The header already spans the exact tile columns; let it own the switch. */
+.playground-page .playground-intro {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 5px;
+  overflow: visible;
+}
+.playground-page .playground-intro > h1 { grid-column: 1; grid-row: 1; }
+.playground-page .playground-intro > p { grid-column: 1; grid-row: 2; }
+.playground-page .playground-intro > .portfolio-version-switch.is-grid-header {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  justify-self: end;
+  align-self: center;
+}
+.playground-page[data-intro-visible="false"] .portfolio-version-switch,
+body:has(.playground-sheet-backdrop) .portfolio-version-switch.is-grid-header,
+body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-header { visibility: hidden; }
