@@ -6,11 +6,24 @@ body:has(.carousel-shell){margin:0;background:#fff}
 .carousel-shell .portfolio-nav .portfolio-nav-links{justify-content:center}
 .carousel-main{--arrow-size:44px;display:grid;grid-template-columns:var(--arrow-size) minmax(0,1fr) var(--arrow-size);grid-template-rows:minmax(0,1fr) auto;gap:8px clamp(10px,2.1vw,32px);flex:1;align-items:center;max-width:1600px;width:100%;min-height:calc(100svh - 80px);margin-inline:auto;padding:clamp(16px,3vw,40px) clamp(16px,3vw,44px) 20px}
 .carousel-viewport{min-width:0;grid-column:2;grid-row:1;align-self:stretch;display:grid;align-items:center;touch-action:pan-y}
-.carousel-slide{min-width:0;animation:carousel-in .3s cubic-bezier(.2,.75,.25,1) both}
-@keyframes carousel-in{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+.carousel-viewport{position:relative;overflow-x:clip}
+.carousel-slide{min-width:0}
+.carousel-slide-in{animation:carousel-in .36s cubic-bezier(.22,.75,.25,1) both}
+.carousel-slide-out{position:absolute;inset:0;display:grid;align-items:inherit;min-width:0;pointer-events:none;animation:carousel-out .36s cubic-bezier(.22,.75,.25,1) both}
+@keyframes carousel-in{from{opacity:0;transform:translateX(calc(var(--slide-direction)*64px))}to{opacity:1;transform:translateX(0)}}
+@keyframes carousel-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(calc(var(--slide-direction)*-64px))}}
 .carousel-project{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(32px,6vw,100px);align-items:center;width:100%;max-width:1320px;margin:auto}
 .carousel-project-copy{min-width:0;display:flex;flex-direction:column;gap:clamp(22px,3vw,38px);align-items:flex-start}
-.carousel-project-logo{display:block;width:auto;height:auto;max-width:clamp(100px,13vw,180px);max-height:70px;object-fit:contain;object-position:left center}
+.carousel-logo-box{width:208px;max-width:100%;height:64px;flex:none;display:grid;align-items:center;justify-items:start}
+.carousel-project-logo{grid-area:1/1;display:block;width:var(--brand-width,auto);height:var(--brand-height,auto);max-width:100%;max-height:64px;object-fit:contain;object-position:left center}
+.carousel-logo-box[data-brand=empower]{--brand-mark:url("/media/6s49BP4awNcNEMssMeyMWYsZBr8-ca48dad1.png");--brand-width:128px;--brand-height:54px;--brand-ink:linear-gradient(to bottom,#DB1830 0% 63%,#002554 63% 100%)}
+.carousel-logo-box[data-brand=cfa]{--brand-mark:url("/media/IbpC8td8diUjLX5tX9v4Cp54q34-55640518.png");--brand-width:140px;--brand-height:60px;--brand-ink:#C8102E}
+.carousel-logo-box[data-brand=motive]{--brand-mark:url("/media/5sJiyr68JGdMy9iOHyPEx3LN1s-a31844b0.png");--brand-width:112px;--brand-height:34px;--brand-shift:3px;--brand-ink:#000}
+.carousel-logo-box[data-brand=chg]{--brand-mark:url("/media/tGIHTRyqSQ0dZmG42jc0p02wis-f4cbe3a9.png");--brand-width:208px;--brand-height:33px;--brand-ink:linear-gradient(to right,#F5811E 0% 15.4%,#81BA41 15.4% 29.8%,#00A4E3 29.8% 45.3%,#54565B 45.3% 100%)}
+@supports (mask-image:url("")) {
+ .carousel-logo-box .carousel-project-logo{opacity:0}
+ .carousel-logo-box::before{content:"";grid-area:1/1;pointer-events:none;width:var(--brand-width);height:var(--brand-height);max-width:100%;transform:translateY(var(--brand-shift,0px));background:var(--brand-ink);mask:var(--brand-mark) left center / contain no-repeat}
+}
 .carousel-project-intro{margin:0;color:#343d4f;font-size:clamp(16px,1.7vw,25px);line-height:1.55;letter-spacing:-.018em}
 .carousel-project-intro strong{font-weight:700}.carousel-project-intro a{color:inherit;text-decoration:none}.carousel-project-intro a:hover{text-decoration:underline}
 .carousel-case-cta{font-size:clamp(13px,1.2vw,16px);min-height:44px;padding:12px 18px}
@@ -40,7 +53,7 @@ body:has(.carousel-shell){margin:0;background:#fff}
 .carousel-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:900px){
  .carousel-main{--arrow-size:40px;gap:8px 12px;padding:20px 16px;min-height:calc(100svh - 118px)}
- .carousel-project{gap:24px}.carousel-project-copy{gap:20px}.carousel-project-logo{max-width:140px;max-height:54px}
+ .carousel-project{gap:24px}.carousel-project-copy{gap:20px}
  .carousel-shell .portfolio-nav nav{gap:8px 16px}
 }
 @media(max-width:680px){
@@ -49,7 +62,7 @@ body:has(.carousel-shell){margin:0;background:#fff}
  .carousel-main{--arrow-size:40px;grid-template-columns:var(--arrow-size) minmax(0,1fr) var(--arrow-size);grid-template-rows:1fr auto;align-items:end;min-height:calc(100svh - 115px);padding:16px 16px 24px;gap:16px 8px}
  .carousel-viewport{grid-column:1/-1;grid-row:1;align-self:center;align-items:start}
  .carousel-project,.carousel-project-wide{grid-template-columns:minmax(0,1fr);gap:24px}
- .carousel-project-copy{gap:18px}.carousel-project-logo{max-width:125px;max-height:48px}
+ .carousel-project-copy{gap:18px}
  .carousel-project-intro{font-size:16px;line-height:1.6}
  .carousel-metrics{gap:12px}.carousel-metrics dt{font-size:26px}
  .carousel-project-art img{max-height:min(46svh,400px);width:auto}
@@ -57,4 +70,6 @@ body:has(.carousel-shell){margin:0;background:#fff}
  .carousel-pagination{grid-column:2;grid-row:2;align-self:center}
  .carousel-video-placeholder{border-radius:14px}
 }
-@media(prefers-reduced-motion:reduce){.carousel-slide{animation:none}.carousel-pagination button span{transition:none}}
+html:has(.carousel-shell),body:has(.carousel-shell),.carousel-viewport{scrollbar-width:none}
+html:has(.carousel-shell)::-webkit-scrollbar,body:has(.carousel-shell)::-webkit-scrollbar,.carousel-viewport::-webkit-scrollbar{display:none}
+@media(prefers-reduced-motion:reduce){.carousel-slide-in{animation:none}.carousel-slide-out{display:none}.carousel-pagination button span{transition:none}}
