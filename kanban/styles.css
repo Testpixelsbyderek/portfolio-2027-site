@@ -19,3 +19,27 @@
 
 .column[data-stage="-1"] .stage-no{background:#e9ece7;color:#6f7971}
 .workflow-link{display:inline-flex;align-items:center;gap:5px;margin:10px 0 2px;color:var(--green);font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Keep every card inside its own horizontal board column, even with long Move options. */
+.board{min-width:0;max-width:100%;padding-inline:1px}
+.board:focus:not(:focus-visible){outline:none}
+.board:focus-visible{outline:2px solid #699480;outline-offset:2px}
+.column{min-width:0}
+.col-title{min-width:0;overflow-wrap:anywhere}
+.col-count,.stage-no{flex:none}
+.cards{min-width:0;grid-template-columns:minmax(0,1fr)}
+.project{width:100%;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr);cursor:pointer}
+.project>*{min-width:0}
+.project:active{cursor:pointer}
+.project.dragging{cursor:grabbing}
+.project:has(.open-project:focus-visible){outline:2px solid #699480;outline-offset:2px}
+.open-project:focus-visible{outline-offset:2px}
+.project .card-meta{min-width:0;flex-wrap:wrap;gap:6px}
+.project .card-meta>span:first-child{white-space:nowrap;flex:1 0 auto}
+.mini-move{flex:0 0 74px;width:74px;max-width:100%;min-width:0;cursor:pointer}
+.workflow-group{padding:15px 0 4px;color:var(--ink)}
+.workflow-group h4{margin:0;font-size:14px;line-height:1.4;font-weight:650}
+.workflow-group p{font-size:12px;margin:4px 0 0;color:var(--muted);line-height:1.5}
+.workflow-group .workflow-link{margin:5px 0 0;font-size:12px}
+.raci-group{margin-top:8px;border-top:1px solid var(--line);padding-top:16px}
