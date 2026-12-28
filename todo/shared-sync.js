@@ -40,8 +40,68 @@ async function open(k,s,pass){key=k;salt=s;let local=null;try{const raw=localSto
 if(local)cache=local;else {const row=await latest(cfg.app);const data=row?await unseal(row.envelope,key,cfg.app):cfg.empty();if(!cfg.valid(data))throw Error('Invalid remote vault');const c=clean(cfg.app,data);await writeCache({version:row?.version||0,base:c,data:c,dirty:false})}
 opened=true;cfg.show();publish();sync();if(remember){await storeRemember().catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}setTimeout(()=>offerLegacy(pass),50)}
 async function begin(){try{const verifier=url64(rand(32)),challenge=url64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(verifier))));sessionStorage.setItem(PKCE,JSON.stringify({verifier,app:cfg.app,created:Date.now()}));const q=new URLSearchParams({provider:'google',redirect_to:location.origin+'/'+cfg.app+'/',scopes:'openid email profile',code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'});location.assign(SB+'/auth/v1/authorize?'+q)}catch{gateError('Could not start Google sign-in.')}}
+
+let emailCodePending='',emailCodeBusy=false,emailCodeReadyAt=0;
+function resetEmailCode(){
+ emailCodePending='';emailCodeReadyAt=0;
+ $('sharedEmailPanel').hidden=true;
+ $('sharedEmailCodeRow').hidden=true;
+ $('sharedEmailAddress').value='';$('sharedEmailAddress').readOnly=false;
+ $('sharedEmailCode').value='';$('sharedEmailSend').textContent='Send code';
+ $('sharedEmailHint').textContent='';
+}
+function emailCodeMode(){
+ resetEmailCode();gateError('');
+ $('sharedEmailStart').hidden=true;$('sharedSignIn').hidden=true;
+ $('sharedEmailPanel').hidden=false;$('sharedEmailAddress').focus();
+}
+function emailCodeBack(){resetEmailCode();gateError('');$('sharedEmailStart').hidden=false;$('sharedSignIn').hidden=false;$('sharedSignIn').focus()}
+function emailCodeLock(busy){
+ emailCodeBusy=busy;
+ for(const id of ['sharedEmailSend','sharedEmailVerify','sharedEmailBack','sharedEmailStart','sharedSignIn'])$(id).disabled=busy;
+}
+async function sendEmailCode(){
+ if(emailCodeBusy)return;
+ const input=$('sharedEmailAddress'),email=input.value.trim().toLowerCase();
+ if(!email||!input.checkValidity()){gateError('Enter your existing account email address.');input.focus();return}
+ if(emailCodePending&&Date.now()<emailCodeReadyAt){gateError('Please wait a minute before requesting another code.');return}
+ emailCodeLock(true);gateError('');
+ try{
+  const r=await request(SB+'/auth/v1/otp',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false})});
+  if(!r.ok)throw Error(r.status===429?'Please wait before requesting another code.':'Could not send a code. Use your existing account email or continue with Google.');
+  emailCodePending=email;emailCodeReadyAt=Date.now()+60000;
+  input.readOnly=true;$('sharedEmailSend').textContent='Resend code';
+  $('sharedEmailCodeRow').hidden=false;$('sharedEmailHint').textContent='Check your email on your phone and enter the six-digit code.';
+  $('sharedEmailCode').focus();
+ }catch(e){gateError(e.message||'Unable to send a code. Try again.')}finally{emailCodeLock(false)}
+}
+async function verifyEmailCode(){
+ if(emailCodeBusy||!emailCodePending)return;
+ const code=$('sharedEmailCode').value.trim();
+ if(!/^\d{6}$/.test(code)){gateError('Enter the six-digit code from your email.');return}
+ emailCodeLock(true);gateError('');
+ try{
+  const r=await request(SB+'/auth/v1/verify',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:emailCodePending,token:code,type:'email'})});
+  const d=await r.json();
+  if(!r.ok||!d.access_token||!d.refresh_token||d.user?.email?.toLowerCase()!==emailCodePending)throw Error('The code is invalid or expired. Try again or request a new one.');
+  auth=session(d);
+  // A code should only open the existing owner-authorized shared vault, never create one.
+  account=await latest('account');
+  if(!account)throw Error('No existing shared account was found. Use the email associated with your Google login.');
+  gate('unlock');gateError('');$('password').focus();
+ }catch(e){auth=null;account=null;gateError(e.message||'Could not verify the code. Try again.')}finally{emailCodeLock(false)}
+}
+function installEmailCode(form){
+ const start=document.createElement('button');start.type='button';start.id='sharedEmailStart';start.className='btn quiet';start.textContent='Continue with email code';start.onclick=emailCodeMode;
+ const panel=document.createElement('div');panel.id='sharedEmailPanel';panel.hidden=true;
+ panel.innerHTML='<label for="sharedEmailAddress">Account email</label><input id="sharedEmailAddress" type="email" autocomplete="email" placeholder="you@example.com"><button type="button" class="btn primary" id="sharedEmailSend">Send code</button><div id="sharedEmailCodeRow" hidden><label for="sharedEmailCode">Verification code</label><input id="sharedEmailCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button type="button" class="btn primary" id="sharedEmailVerify">Verify code</button></div><p id="sharedEmailHint" role="status" style="margin:12px 0 0"></p><button type="button" class="btn quiet" id="sharedEmailBack">Back to sign-in</button>';
+ form.append(start,panel);
+ $('sharedEmailSend').onclick=sendEmailCode;$('sharedEmailVerify').onclick=verifyEmailCode;$('sharedEmailBack').onclick=emailCodeBack;
+ for(const id of ['sharedEmailAddress','sharedEmailCode'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();id==='sharedEmailAddress'?sendEmailCode():verifyEmailCode()}});
+}
+
 function gateError(s){$('gateError').textContent=s;$('gateError').hidden=!s}
-function gate(mode){$('restoreExternal').hidden=true;if($('restoreCloud'))$('restoreCloud').hidden=true;if($('cloudVersions'))$('cloudVersions').hidden=true;$('app').hidden=true;$('gate').hidden=false;$('gateTitle').textContent=mode==='signin'?'Open your account':mode==='create'?'Set your shared passphrase':'Unlock your account';$('gateDescription').textContent=mode==='signin'?'Sign in with your personal Google account. Your lists and tracking records follow you across devices.':mode==='create'?'Choose one passphrase for Daylist and Tracking. You only set it once; keep it safe.':'Use the same passphrase on every device. Your encrypted records will sync automatically.';$('sharedSignIn').hidden=mode!=='signin';$('sharedFields').hidden=mode==='signin';$('password').required=mode!=='signin';$('confirmField').hidden=mode!=='create';$('confirmPassword').required=mode==='create';$('password').autocomplete=mode==='create'?'new-password':'current-password';$('unlockButton').textContent=mode==='create'?'Set passphrase':'Unlock account';$('unlockButton').hidden=mode==='signin';$('unlockButton').disabled=false}
+function gate(mode){$('restoreExternal').hidden=true;if($('restoreCloud'))$('restoreCloud').hidden=true;if($('cloudVersions'))$('cloudVersions').hidden=true;$('app').hidden=true;$('gate').hidden=false;$('gateTitle').textContent=mode==='signin'?'Open your account':mode==='create'?'Set your shared passphrase':'Unlock your account';$('gateDescription').textContent=mode==='signin'?'Sign in with Google or an email code. Your lists and tracking records follow you across devices.':mode==='create'?'Choose one passphrase for Daylist and Tracking. You only set it once; keep it safe.':'Use the same passphrase on every device. Your encrypted records will sync automatically.';$('sharedSignIn').hidden=mode!=='signin';$('sharedEmailStart').hidden=mode!=='signin';resetEmailCode();$('sharedFields').hidden=mode==='signin';$('password').required=mode!=='signin';$('confirmField').hidden=mode!=='create';$('confirmPassword').required=mode==='create';$('password').autocomplete=mode==='create'?'new-password':'current-password';$('unlockButton').textContent=mode==='create'?'Set passphrase':'Unlock account';$('unlockButton').hidden=mode==='signin';$('unlockButton').disabled=false}
 async function fetchAccount(){account=await latest('account');gate(account?'unlock':'create')}
 async function callback(){const u=new URL(location.href),code=u.searchParams.get('code'),pending=JSON.parse(sessionStorage.getItem(PKCE)||'null');if(!code||!pending||pending.app!==cfg.app)return false;sessionStorage.removeItem(PKCE);history.replaceState(null,'',location.pathname);if(Date.now()-pending.created>900000)throw Error('Sign-in expired. Try again.');const r=await request(SB+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:pending.verifier})});const d=await r.json();if(!r.ok||!d.access_token||!d.refresh_token||d.user?.email?.toLowerCase()!==OWNER)throw Error('Sign in with your personal Google account.');auth=session(d);await fetchAccount();return true}
 async function unlock(e){e.preventDefault();if(!auth)return;const pass=$('password').value;if(!pass)return;const button=$('unlockButton');button.disabled=true;gateError('');remember=$('rememberDevice').checked;expires=Date.now()+TTL;try{let k,s;if(account){const env=envelope(account.envelope,'account');s=un64(env.salt);k=await derive(pass,s);const check=await unseal(account.envelope,k,'account');if(check.marker!=='derek-shared-account-v1')throw Error('Wrong passphrase')}else{if(pass!==$('confirmPassword').value)throw Error('Passphrases do not match.');s=rand(16);k=await derive(pass,s);const raw=await seal({marker:'derek-shared-account-v1'},k,s,'account');if(!await append('account',1,raw)){await fetchAccount();throw Error('An account already exists. Enter its original passphrase.')}account={version:1,envelope:raw}}if(!remember)await db('readwrite',s=>s.delete('remember')).catch(()=>{});await open(k,s,pass);$('unlockForm').reset()}catch(err){gateError(err.name==='OperationError'?'Incorrect passphrase. Use your original shared passphrase.':err.message||'Could not unlock your account.');}finally{button.disabled=false}}
@@ -51,7 +111,7 @@ if(!data){$('legacyDialog').showModal();return}await importLegacy(data)}finally{
 async function importLegacy(data){if(!cfg.valid(data))throw Error('Existing data could not be opened');const n=rows(cfg.app).reduce((s,f)=>s+(data[f]||[]).length,0);if(!n&&!data.history.length){localStorage.setItem(legacyMarker(),'1');return}if(!confirm('Import '+n+' existing record'+(n===1?'':'s')+' from this device into your shared account? The old encrypted vault stays intact.'))return;await enqueue(async()=>{const m=migrationMerge(cfg.app,cache.data,clean(cfg.app,data));await writeCache({...cache,data:m.data,dirty:true});localStorage.setItem(legacyMarker(),'1');cfg.clearImport?.();status('Imported locally · syncing');publish();if(m.conflict)cfg.toast('Conflicting entries retained in recovery history.');else cfg.toast('Existing records imported')});sync()}
 async function legacySubmit(e){e.preventDefault();const p=$('legacyPass').value;$('legacyError').textContent='';try{const data=await cfg.legacy(p,true);if(!data)throw Error('No previous records found');await importLegacy(data);$('legacyPass').value='';$('legacyDialog').close()}catch{$('legacyError').textContent='Could not open the old vault. Enter its original device passphrase.'}}
 async function lock(){epoch++;opened=false;key=null;salt=null;auth=null;cache=null;account=null;refreshing=null;await db('readwrite',s=>s.delete('remember')).catch(()=>{});cfg.lock();gate('signin');localStorage.setItem('derek-shared-lock',crypto.randomUUID())}
-async function init(options){cfg=options;const form=$('unlockForm');const sign=document.createElement('button');sign.type='button';sign.id='sharedSignIn';sign.className='btn primary';sign.textContent='Continue with Google';sign.onclick=begin;form.append(sign);const fields=document.createElement('div');fields.id='sharedFields';const pass=$('password');const label=form.querySelector('label[for=password]');fields.append(label,pass,$('confirmField'),form.querySelector('.remember-device'));form.insertBefore(fields,$('unlockButton'));$('restoreExternal').hidden=true;if($('restoreCloud'))$('restoreCloud').hidden=true;if($('cloudVersions'))$('cloudVersions').hidden=true;form.addEventListener('submit',unlock);
+async function init(options){cfg=options;const form=$('unlockForm');const sign=document.createElement('button');sign.type='button';sign.id='sharedSignIn';sign.className='btn primary';sign.textContent='Continue with Google';sign.onclick=begin;form.append(sign);installEmailCode(form);const fields=document.createElement('div');fields.id='sharedFields';const pass=$('password');const label=form.querySelector('label[for=password]');fields.append(label,pass,$('confirmField'),form.querySelector('.remember-device'));form.insertBefore(fields,$('unlockButton'));$('restoreExternal').hidden=true;if($('restoreCloud'))$('restoreCloud').hidden=true;if($('cloudVersions'))$('cloudVersions').hidden=true;form.addEventListener('submit',unlock);
 const dlg=document.createElement('dialog');dlg.className='modal';dlg.id='legacyDialog';dlg.innerHTML='<form id="legacyForm"><h2>Import existing records</h2><p>Enter the passphrase you previously used on this device. The old encrypted vault will not be deleted.</p><label for="legacyPass">Previous passphrase</label><input id="legacyPass" type="password" required autocomplete="current-password"><p id="legacyError" class="error"></p><div class="modal-actions"><button type="button" class="btn" id="legacyCancel">Later</button><button class="btn primary" type="submit">Import</button></div></form>';document.body.append(dlg);$('legacyForm').onsubmit=legacySubmit;$('legacyCancel').onclick=()=>dlg.close();
 const panel=$('backupDialog').querySelector('.settings-list');const reconnect=document.createElement('button');reconnect.className='btn';reconnect.textContent='Reconnect Google';reconnect.onclick=begin;const syncBtn=document.createElement('button');syncBtn.className='btn';syncBtn.id='sharedSyncButton';syncBtn.textContent='Sync now';syncBtn.onclick=()=>{sync();cfg.toast('Checking cloud for updates')};const legacyBtn=document.createElement('button');legacyBtn.className='btn';legacyBtn.textContent='Import previous device records';legacyBtn.onclick=()=>{$('backupDialog').close();offerLegacy(null,true)};const st=document.createElement('p');st.id='sharedSyncStatus';st.className='small';panel.prepend(st,syncBtn,reconnect,legacyBtn);const importBtn=document.createElement('button');importBtn.className='btn';importBtn.textContent='Import encrypted backup file';importBtn.onclick=()=>$('backupInput').click();panel.append(importBtn);$('backupInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{cfg.setImport(await f.text());$('backupDialog').close();$('legacyDialog').showModal()}catch{cfg.toast('Invalid backup file')}finally{e.target.value=''}};
 gate('signin');try{if(await callback())return;const record=await db('readonly',s=>s.get('remember'));if(record?.key&&record.expires>Date.now()){remember=true;expires=record.expires;auth=await unseal(record.authCipher,record.key,'session');await open(record.key,un64(record.salt));return}if(record)await db('readwrite',s=>s.delete('remember'))}catch(e){gateError(e.message||'Could not open your account. Sign in again.');gate('signin')}
