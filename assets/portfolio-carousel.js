@@ -91,7 +91,6 @@ function Carousel(){
   const renderSlide=k=>k==='reel'?h.jsx(Reel,{}):h.jsx(Project,{projectKey:k});
   return h.jsxs('div',{className:'carousel-shell',children:[
     h.jsx('header',{className:'portfolio-nav',children:h.jsxs('nav',{'aria-label':'Portfolio navigation',children:[
-      h.jsx('a',{href:'#reel',className:'carousel-name',children:'Derek Johnson'}),
       h.jsx('div',{className:'portfolio-nav-links',children:keys.slice(1).map(k=>h.jsx('a',{href:'#'+k,'aria-current':key===k?'page':undefined,children:projects[k].nav},k))}),
       h.jsx('a',{className:'portfolio-resume',href:'/media/lez8k0Srv7roHkGn3T6Ufq4cGw.pdf',download:'Derek-Johnson-Resume.pdf',children:'Resume'})
     ]})}),
