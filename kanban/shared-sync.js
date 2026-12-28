@@ -71,14 +71,14 @@ async function sendEmailCode(){
   if(!r.ok)throw Error(r.status===429?'Please wait before requesting another code.':'Could not send a code. Use your existing account email or continue with Google.');
   emailCodePending=email;emailCodeReadyAt=Date.now()+60000;
   input.readOnly=true;$('sharedEmailSend').textContent='Resend code';
-  $('sharedEmailCodeRow').hidden=false;$('sharedEmailHint').textContent='Check your email on your phone and enter the six-digit code.';
+  $('sharedEmailCodeRow').hidden=false;$('sharedEmailHint').textContent='Check your email on your phone and enter the verification code.';
   $('sharedEmailCode').focus();
  }catch(e){gateError(e.message||'Unable to send a code. Try again.')}finally{emailCodeLock(false)}
 }
 async function verifyEmailCode(){
  if(emailCodeBusy||!emailCodePending)return;
  const code=$('sharedEmailCode').value.trim();
- if(!/^\d{6}$/.test(code)){gateError('Enter the six-digit code from your email.');return}
+ if(!/^\d{6,10}$/.test(code)){gateError('Enter the verification code from your email.');return}
  emailCodeLock(true);gateError('');
  try{
   const r=await request(SB+'/auth/v1/verify',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:emailCodePending,token:code,type:'email'})});
@@ -94,7 +94,7 @@ async function verifyEmailCode(){
 function installEmailCode(form){
  const start=document.createElement('button');start.type='button';start.id='sharedEmailStart';start.className='btn quiet';start.textContent='Continue with email code';start.onclick=emailCodeMode;
  const panel=document.createElement('div');panel.id='sharedEmailPanel';panel.hidden=true;
- panel.innerHTML='<label for="sharedEmailAddress">Account email</label><input id="sharedEmailAddress" type="email" autocomplete="email" placeholder="you@example.com"><button type="button" class="btn primary" id="sharedEmailSend">Send code</button><div id="sharedEmailCodeRow" hidden><label for="sharedEmailCode">Verification code</label><input id="sharedEmailCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button type="button" class="btn primary" id="sharedEmailVerify">Verify code</button></div><p id="sharedEmailHint" role="status" style="margin:12px 0 0"></p><button type="button" class="btn quiet" id="sharedEmailBack">Back to sign-in</button>';
+ panel.innerHTML='<label for="sharedEmailAddress">Account email</label><input id="sharedEmailAddress" type="email" autocomplete="email" placeholder="you@example.com"><button type="button" class="btn primary" id="sharedEmailSend">Send code</button><div id="sharedEmailCodeRow" hidden><label for="sharedEmailCode">Verification code</label><input id="sharedEmailCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter code"><button type="button" class="btn primary" id="sharedEmailVerify">Verify code</button></div><p id="sharedEmailHint" role="status" style="margin:12px 0 0"></p><button type="button" class="btn quiet" id="sharedEmailBack">Back to sign-in</button>';
  form.append(start,panel);
  $('sharedEmailSend').onclick=sendEmailCode;$('sharedEmailVerify').onclick=verifyEmailCode;$('sharedEmailBack').onclick=emailCodeBack;
  for(const id of ['sharedEmailAddress','sharedEmailCode'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();id==='sharedEmailAddress'?sendEmailCode():verifyEmailCode()}});
