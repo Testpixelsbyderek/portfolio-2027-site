@@ -231,11 +231,21 @@ body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-he
     position:relative;
     --logo-box-width:208px;
     --logo-box-height:64px;
+    /* Explicit first row: the next row (headline) begins at the same
+       vertical position regardless of the logo's intrinsic dimensions. */
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:var(--logo-box-height);
+    grid-auto-rows:max-content;
+    align-content:start;
     --brand-shift:0px;
   }
   .portfolio-case-page .case-intro > .case-logo {
+    grid-area:1 / 1;
+    align-self:center;
+    justify-self:start;
     width:var(--logo-box-width);
     height:var(--logo-box-height);
+    min-height:var(--logo-box-height);
     max-width:100%;
     max-height:none;
     object-fit:contain;
@@ -244,10 +254,11 @@ body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-he
   }
   .portfolio-case-page .case-intro:has(> .case-logo)::before {
     content:"";
-    position:absolute;
+    grid-area:1 / 1;
+    align-self:center;
+    justify-self:start;
     pointer-events:none;
-    left:0;
-    top:calc((var(--logo-box-height) - var(--brand-height)) / 2 + var(--brand-shift));
+    transform:translateY(var(--brand-shift));
     width:var(--brand-width);
     height:var(--brand-height);
     max-width:100%;
@@ -266,8 +277,8 @@ body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-he
   }
   .portfolio-case-page .case-intro:has(> .case-logo[alt="Motive"]) {
     --brand-mark:url("/media/5sJiyr68JGdMy9iOHyPEx3LN1s-a31844b0.png");
-    --brand-width:148px; --brand-height:44px; --brand-shift:4px;
-    --brand-ink:#18273A;
+    --brand-width:112px; --brand-height:34px; --brand-shift:3px;
+    --brand-ink:#000;
   }
   .portfolio-case-page .case-intro:has(> .case-logo[alt="CHG Healthcare"]) {
     --brand-mark:url("/media/tGIHTRyqSQ0dZmG42jc0p02wis-f4cbe3a9.png");
