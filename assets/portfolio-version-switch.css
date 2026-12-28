@@ -58,3 +58,48 @@
 .playground-page[data-intro-visible="false"] .portfolio-version-switch,
 body:has(.playground-sheet-backdrop) .portfolio-version-switch.is-grid-header,
 body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-header { visibility: hidden; }
+
+/* Match Classic's Resume action, in the same group as the grid switch. */
+.portfolio-version-switch.is-grid-header { gap: 8px; }
+.portfolio-version-switch.is-grid-header > .portfolio-resume {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(52 61 79 / 5%);
+  color: #343d4f;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.portfolio-version-switch.is-grid-header > .portfolio-resume:hover { background: rgb(52 61 79 / 8%); }
+.portfolio-version-switch.is-grid-header > .portfolio-resume:focus-visible { outline: 2px solid #20ad8a; outline-offset: 2px; }
+@media(max-width:390px) {
+  .playground-page .playground-intro { column-gap: 8px; }
+  .portfolio-version-switch.is-grid-header { gap: 6px; }
+  .portfolio-version-switch.is-grid-header > .portfolio-resume { padding-inline: 12px; }
+}
+/* One pixel-aligned outline, including empty and transitioning tiles.
+   Clip exported artwork inside the same outer radius; its embedded edge
+   must not compete with the live tile stroke. */
+.playground-page > .playground-tile-slot,
+.playground-page > .playground-card {
+  box-sizing: border-box;
+  border: 1px solid #e3e3e3 !important;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fff;
+}
+.playground-page > .playground-tile-slot > .playground-card {
+  border: 0 !important;
+  border-radius: 0;
+}
+.playground-page > .playground-tile-slot .playground-artwork img {
+  object-fit: cover;
+  transform: scale(1.03);
+  transform-origin: center;
+}
