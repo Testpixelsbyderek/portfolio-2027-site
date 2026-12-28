@@ -1,0 +1,105 @@
+.portfolio-version-switch{position:relative;display:inline-flex;flex:none;align-items:center;color:#343d4f;font:500 13px Poppins,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;z-index:12}
+.portfolio-version-switch .version-switch-trigger{box-sizing:border-box;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:8px;background:rgb(52 61 79 / 5%);color:#343d4f;cursor:pointer;transition:background .15s}
+.portfolio-version-switch .version-switch-trigger:hover,.portfolio-version-switch .version-switch-trigger[aria-expanded=true]{background:rgb(52 61 79 / 10%)}
+.version-switch-trigger svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.version-switch-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.version-switch-menu{position:absolute;box-sizing:border-box;right:0;top:calc(100% + 8px);width:190px;padding:5px;background:#fff;border:1px solid #e3e5e8;border-radius:11px;box-shadow:0 7px 24px #343d4f17;animation:version-switch-in .16s ease-out;transform-origin:top right}
+.version-switch-menu[hidden]{display:none!important}
+.version-switch-menu a{box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px;color:#343d4f;text-decoration:none;border-radius:7px;white-space:nowrap;line-height:1.4}
+.version-switch-menu a:hover,.version-switch-menu a:focus-visible{background:#f4f5f6}
+.version-switch-menu a[aria-current=page]{background:#f4f5f6}
+.version-switch-menu svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.version-switch-current{margin-left:auto;color:#343d4f;font-size:13px}
+.version-switch-trigger:focus-visible,.version-switch-menu a:focus-visible{outline:2px solid #20ad8a;outline-offset:2px}
+@keyframes version-switch-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.version-switch-menu,.version-switch-trigger svg{animation:none;transition:none}}
+
+/* Classic hero: one shared content width for the copy, action and collage.
+   Keep the original artwork cap and responsive page gutters. */
+#main .framer-HlID3 [data-framer-name="Frame 138512"] {
+  --hero-content-width: 1120px;
+  padding-inline: max(clamp(16px, 5vw, 100px), calc((100% - var(--hero-content-width)) / 2));
+  box-sizing: border-box;
+}
+#main .framer-HlID3 [data-framer-name="Frame 138512"] [data-framer-name="Frame 135182"] {
+  max-width: min(100%, var(--hero-content-width));
+  margin-inline: auto;
+}
+#main .framer-HlID3 [data-framer-name="Frame 138512"] > [data-framer-component-type="RichTextContainer"] {
+  width: min(100%, 850px);
+}
+/* Preserve the original top-right navigation placement on Classic. */
+.portfolio-nav nav > .portfolio-version-switch.is-nav-action { margin-left: -12px; }
+.portfolio-nav nav:has(> .portfolio-version-switch.is-nav-action) > .portfolio-nav-links { flex: 1; }
+@media(max-width:720px) {
+  .portfolio-nav nav:has(> .portfolio-version-switch.is-nav-action) > .portfolio-nav-links { flex: 1 0 100%; }
+  .portfolio-nav nav:has(> .portfolio-version-switch.is-nav-action) > .portfolio-resume { margin-left: auto; }
+  .portfolio-nav nav > .portfolio-version-switch.is-nav-action { margin-left: -8px; }
+}
+/* The header already spans the exact tile columns; let it own the switch. */
+.playground-page .playground-intro {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 5px;
+  overflow: visible;
+}
+.playground-page .playground-intro > h1 { grid-column: 1; grid-row: 1; }
+.playground-page .playground-intro > p { grid-column: 1; grid-row: 2; }
+.playground-page .playground-intro > .portfolio-version-switch.is-grid-header {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  justify-self: end;
+  align-self: center;
+}
+.playground-page[data-intro-visible="false"] .portfolio-version-switch,
+body:has(.playground-sheet-backdrop) .portfolio-version-switch.is-grid-header,
+body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-header { visibility: hidden; }
+
+/* Match Classic's Resume action, in the same group as the grid switch. */
+.portfolio-version-switch.is-grid-header { gap: 8px; }
+.portfolio-version-switch.is-grid-header > .portfolio-resume {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(52 61 79 / 5%);
+  color: #343d4f;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.portfolio-version-switch.is-grid-header > .portfolio-resume:hover { background: rgb(52 61 79 / 8%); }
+.portfolio-version-switch.is-grid-header > .portfolio-resume:focus-visible { outline: 2px solid #20ad8a; outline-offset: 2px; }
+@media(max-width:390px) {
+  .playground-page .playground-intro { column-gap: 8px; }
+  .portfolio-version-switch.is-grid-header { gap: 6px; }
+  .portfolio-version-switch.is-grid-header > .portfolio-resume { padding-inline: 12px; }
+}
+/* One pixel-aligned outline, including empty and transitioning tiles.
+   Clip exported artwork inside the same outer radius; its embedded edge
+   must not compete with the live tile stroke. */
+.playground-page > .playground-tile-slot,
+.playground-page > .playground-card {
+  box-sizing: border-box;
+  border: 1px solid #e3e3e3 !important;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fff;
+}
+.playground-page > .playground-tile-slot > .playground-card {
+  border: 0 !important;
+  border-radius: 0;
+}
+.playground-page > .playground-tile-slot .playground-artwork img {
+  object-fit: cover;
+  transform: scale(1.03);
+  transform-origin: center;
+}
