@@ -28,25 +28,13 @@
 #main .framer-HlID3 [data-framer-name="Frame 138512"] > [data-framer-component-type="RichTextContainer"] {
   width: min(100%, 850px);
 }
-#main .framer-HlID3 .portfolio-hero-resume-anchor {
-  position: relative;
-  overflow: visible;
-}
-.portfolio-hero-resume-anchor > .portfolio-version-switch.is-hero-action {
-  position: absolute;
-  left: calc(100% + 8px);
-  top: 0;
-  height: 100%;
-  align-items: center;
-}
-.portfolio-hero-resume-anchor > .portfolio-version-switch .version-switch-trigger {
-  height: 100%;
-  width: auto;
-  aspect-ratio: 1;
-}
-.portfolio-hero-resume-anchor .version-switch-menu { left: 0; right: auto; transform-origin: top left; }
-@media(max-width: 375px) {
-  .portfolio-hero-resume-anchor .version-switch-menu { left: -48px; right: auto; }
+/* Preserve the original top-right navigation placement on Classic. */
+.portfolio-nav nav > .portfolio-version-switch.is-nav-action { margin-left: -12px; }
+.portfolio-nav nav:has(> .portfolio-version-switch.is-nav-action) > .portfolio-nav-links { flex: 1; }
+@media(max-width:720px) {
+  .portfolio-nav nav:has(> .portfolio-version-switch.is-nav-action) > .portfolio-nav-links { flex: 1 0 100%; }
+  .portfolio-nav nav:has(> .portfolio-version-switch.is-nav-action) > .portfolio-resume { margin-left: auto; }
+  .portfolio-nav nav > .portfolio-version-switch.is-nav-action { margin-left: -8px; }
 }
 /* The header already spans the exact tile columns; let it own the switch. */
 .playground-page .playground-intro {
