@@ -74,3 +74,17 @@
 .note-form{border-top:1px solid var(--line);padding:12px 15px}
 .note-form textarea{display:block;width:100%;min-height:84px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink);font-size:16px;line-height:1.5}
 .note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+
+/* Compact empty lanes and standalone backlog notes. */
+.heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.board .column.column-compact{flex:0 0 48px;width:48px;padding:9px 5px}
+.column-compact .col-head{padding:5px 0;min-height:0;justify-content:center}
+.column-compact .col-title,.column-compact .col-count,.column-compact .cards,.column-compact .add-col,.column-compact .complete-toggle{display:none}
+.stage-trigger{border:0;padding:0;cursor:pointer;flex:none;min-width:28px;height:28px}
+.stage-trigger:hover{background:#d2e1d4}
+.board .column-compact.dragover{border-color:#86ac94;background:#dfebe0}
+.project.standalone-note{min-height:0;text-align:left;gap:7px;padding:12px 13px;cursor:pointer}
+.standalone-label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;font-weight:600}
+.standalone-label svg{width:13px;height:13px}
+.standalone-text{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+@media(max-width:720px){.heading-actions{width:100%}.heading-actions .btn{flex:1}.board .column.column-compact{flex-basis:48px;width:48px}}
