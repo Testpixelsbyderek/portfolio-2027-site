@@ -22,7 +22,22 @@ const rows=(app)=>app==='todo'?['from','to','empower']:['entries'];
 function snapshot(app,s){const o={date:new Date().toISOString()};for(const f of rows(app))o[f]=clone(s[f]||[]);return o}
 function clean(app,s){const result={};for(const f of rows(app))result[f]=clone(s[f]||[]);result.history=clone(s.history||[]).slice(0,20);if(app==='todo')result.empowerAddress=typeof s.empowerAddress==='string'?s.empowerAddress:'';else result.revision=typeof s.revision==='string'?s.revision:crypto.randomUUID();return result}
 function combineHistory(...lists){const seen=new Set();return lists.flat().filter(x=>{const k=JSON.stringify(x);if(seen.has(k))return false;seen.add(k);return true}).slice(0,20)}
-function merge(app,base,local,remote){const next=clean(app,remote);let conflict=false;for(const f of rows(app)){const id=t=>app==='tracking'?t.night:t.id;const bm=new Map((base[f]||[]).map(t=>[id(t),t])),lm=new Map((local[f]||[]).map(t=>[id(t),t])),rm=new Map((remote[f]||[]).map(t=>[id(t),t]));const out=[];for(const i of new Set([...rm.keys(),...lm.keys(),...bm.keys()])){const b=bm.get(i),l=lm.get(i),r=rm.get(i);let value;if(same(l,b))value=r;else if(same(r,b)||same(l,r))value=l;else{value=r;conflict=true}if(value)out.push(value)}next[f]=out}next.history=combineHistory(conflict?[snapshot(app,local)]:[],local.history||[],remote.history||[]);if(app==='todo'&&local.empowerAddress&&!remote.empowerAddress)next.empowerAddress=local.empowerAddress;return {data:next,conflict}}
+// Merge notes by persistent ID, separately from workflow edits.
+function mergeKanbanProject(b,l,r){
+ const omit=p=>{const {notes,...rest}=p;return rest};
+ const bb=omit(b),ll=omit(l),rr=omit(r);
+ let value,conflict=false;
+ if(same(ll,bb))value=rr;else if(same(rr,bb)||same(ll,rr))value=ll;else{value=rr;conflict=true}
+ const map=p=>new Map((p.notes||[]).map(n=>[n.id,n]));
+ const bm=map(b),lm=map(l),rm=map(r),notes=[];
+ for(const id of new Set([...rm.keys(),...lm.keys(),...bm.keys()])){
+  const bn=bm.get(id),ln=lm.get(id),rn=rm.get(id);
+  let n;if(same(ln,bn))n=rn;else if(same(rn,bn)||same(ln,rn))n=ln;else{n=rn;conflict=true}
+  if(n)notes.push(n)
+ }
+ return {value:{...value,notes},conflict}
+}
+function merge(app,base,local,remote){const next=clean(app,remote);let conflict=false;for(const f of rows(app)){const id=t=>app==='tracking'?t.night:t.id;const bm=new Map((base[f]||[]).map(t=>[id(t),t])),lm=new Map((local[f]||[]).map(t=>[id(t),t])),rm=new Map((remote[f]||[]).map(t=>[id(t),t]));const out=[];for(const i of new Set([...rm.keys(),...lm.keys(),...bm.keys()])){const b=bm.get(i),l=lm.get(i),r=rm.get(i);let value;if(app==='kanban'&&f==='entries'&&b&&l&&r&&[b,l,r].some(p=>p.notes!==undefined)){const m=mergeKanbanProject(b,l,r);value=m.value;conflict=conflict||m.conflict}else if(same(l,b))value=r;else if(same(r,b)||same(l,r))value=l;else{value=r;conflict=true}if(value)out.push(value)}next[f]=out}next.history=combineHistory(conflict?[snapshot(app,local)]:[],local.history||[],remote.history||[]);if(app==='todo'&&local.empowerAddress&&!remote.empowerAddress)next.empowerAddress=local.empowerAddress;return {data:next,conflict}}
 function migrationMerge(app,remote,local){const next=clean(app,remote);let conflict=false;for(const f of rows(app)){const seen=new Map(next[f].map(t=>[app==='tracking'?t.night:t.id,t]));for(const t of local[f]||[]){const id=app==='tracking'?t.night:t.id;if(seen.has(id)){if(!same(seen.get(id),t))conflict=true;continue}if(app==='todo'&&f!=='empower'&&next[f].some(x=>x.text===t.text))continue;next[f].push(t);seen.set(id,t)}}next.history=combineHistory([snapshot(app,remote),snapshot(app,local)],local.history||[],remote.history||[]);return {data:next,conflict}}
 const cacheKey=()=> 'derek-shared-cache-v1-'+cfg.app;
 async function writeCache(c){const raw=await seal(c,key,salt,'cache:'+cfg.app);localStorage.setItem(cacheKey(),raw);cache=c}
