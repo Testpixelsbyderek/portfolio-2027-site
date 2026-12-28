@@ -81,6 +81,11 @@
   let current = null;
   const attach = () => {
     chooser();
+    if (!grid && !carousel) {
+      app.querySelectorAll('.portfolio-nav-links > a').forEach(link => {
+        if (!link.hasAttribute('data-nav-label')) link.dataset.navLabel = link.textContent.trim();
+      });
+    }
     if (!grid && !carousel && new URLSearchParams(location.search).get('from') === 'carousel' && projectPath()) {
       const back = app.querySelector('.portfolio-case-page .portfolio-nav-home');
       if (back) back.href = destination('carousel');
