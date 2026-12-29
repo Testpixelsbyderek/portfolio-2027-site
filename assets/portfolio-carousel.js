@@ -23,6 +23,9 @@ const previews = {
 };
 const title = key => key === 'reel' ? 'Portfolio reel' : projects[key].name;
 const readIndex = () => Math.max(0,keys.indexOf(location.hash.slice(1)));
+const artSource = key => key==='chg'?'/media/2k5nWgiOE6IuAheRf4eow9UHwaY-4e105a5a.png':projects[key].hero;
+const navigationPreference = 'portfolio-carousel-navigation';
+const initialMode = () => {try{return localStorage.getItem(navigationPreference)==='chevrons'?'chevrons':'preview'}catch{return 'preview'}};
 const chevron = direction => h.jsx('svg',{viewBox:'0 0 24 24','aria-hidden':true,children:h.jsx('path',{d:direction < 0 ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'})});
 
 function Project({projectKey}) {
@@ -37,7 +40,7 @@ function Project({projectKey}) {
       h.jsx('a',{className:'portfolio-resume carousel-case-cta',href:'/'+projectKey+'/?from=carousel',children:'Case study preview'+(p.nda?' · NDA':'')}),
       h.jsx('dl',{className:'carousel-metrics',children:preview.metrics.map(([value,label])=>h.jsxs('div',{children:[h.jsx('dt',{children:value}),h.jsx('dd',{children:label})]},label))})
     ]}),
-    h.jsx('figure',{className:'carousel-project-art',children:h.jsx('img',{src:projectKey==='chg'?'/media/2k5nWgiOE6IuAheRf4eow9UHwaY-4e105a5a.png':p.hero,alt:p.heroAlt})})
+    h.jsx('figure',{className:'carousel-project-art',children:h.jsx('img',{src:artSource(projectKey),alt:p.heroAlt})})
   ]});
 }
 function Reel(){
@@ -49,12 +52,33 @@ function Reel(){
     h.jsx('p',{children:'Senior Product Designer · Strategy, systems & experiences'})
   ]});
 }
+function NavigationToggle({mode,setMode}){
+  const glyph=type=>h.jsxs('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,children:type==='preview'?[
+    h.jsx('rect',{x:7,y:4,width:10,height:16,rx:2}),h.jsx('path',{d:'M4 6H2v12h2M20 6h2v12h-2'})
+  ]:[h.jsx('path',{d:'m9 6-6 6 6 6m6-12 6 6-6 6'})]});
+  return h.jsx('div',{className:'carousel-mode-switch',role:'group','aria-label':'Carousel navigation options',children:[['preview','Screen previews'],['chevrons','Chevrons']].map(([value,label])=>h.jsx('button',{type:'button','aria-label':label,title:label,'aria-pressed':mode===value,onClick:()=>setMode(value),children:glyph(value)},value))});
+}
+function Peek({projectKey,direction,onClick}){
+  return h.jsx('button',{type:'button',className:'carousel-peek carousel-peek-'+(direction<0?'prev':'next')+(projectKey==='reel'||!projects[projectKey]?.portrait?' carousel-peek-wide':''),'aria-label':(direction<0?'Previous: ':'Next: ')+title(projectKey),title:(direction<0?'Previous: ':'Next: ')+title(projectKey),onClick,children:projectKey==='reel'?h.jsx('div',{className:'carousel-peek-art carousel-peek-reel','aria-hidden':true,children:h.jsx('svg',{viewBox:'0 0 48 48',children:h.jsx('path',{d:'M19 13v22l17-11Z'})})}):h.jsx('img',{className:'carousel-peek-art',src:artSource(projectKey),alt:'',draggable:false})});
+}
 function Carousel(){
   const [slide,setSlide]=React.useState(()=>({index:readIndex(),previous:null,direction:1,generation:0}));
   const {index,previous,direction,generation}=slide;
+  const [mode,setMode]=React.useState(initialMode);
+  const mainRef=React.useRef(null);
   const touch=React.useRef(null);
   const slideRef=React.useRef(null);
   const key=keys[index];
+  React.useEffect(()=>{try{localStorage.setItem(navigationPreference,mode)}catch{}},[mode]);
+  // Align the edge previews to the active artwork, even when the mobile copy stacks above it.
+  React.useLayoutEffect(()=>{
+    if(mode!=='preview')return;
+    const main=mainRef.current,art=slideRef.current?.querySelector('.carousel-slide .carousel-project-art, .carousel-slide .carousel-video-placeholder');
+    if(!main||!art)return;
+    const align=()=>{const a=art.getBoundingClientRect(),m=main.getBoundingClientRect();if(a.height)main.style.setProperty('--peek-y',a.top+a.height/2-m.top+'px')};
+    align();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(align):null;observer?.observe(main);observer?.observe(art);window.addEventListener('resize',align);
+    return()=>{observer?.disconnect();window.removeEventListener('resize',align)};
+  },[key,mode]);
   function move(next){
     const n=Math.max(0,Math.min(keys.length-1,next));
     if(n===index)return;
@@ -70,7 +94,7 @@ function Carousel(){
   },[]);
   React.useEffect(()=>{
     if(previous===null)return;
-    const timer=window.setTimeout(()=>setSlide(s=>s.generation===generation?{...s,previous:null}:s),400);
+    const timer=window.setTimeout(()=>setSlide(s=>s.generation===generation?{...s,previous:null}:s),460);
     return()=>window.clearTimeout(timer);
   },[previous,generation]);
   React.useEffect(()=>{
@@ -94,11 +118,12 @@ function Carousel(){
       h.jsx('div',{className:'portfolio-nav-links',children:keys.slice(1).map(k=>h.jsx('a',{href:'#'+k,'aria-current':key===k?'page':undefined,children:projects[k].nav},k))}),
       h.jsx('a',{className:'portfolio-resume',href:'/media/lez8k0Srv7roHkGn3T6Ufq4cGw.pdf',download:'Derek-Johnson-Resume.pdf',children:'Resume'})
     ]})}),
-    h.jsxs('main',{className:'carousel-main','aria-label':'Portfolio carousel','aria-roledescription':'carousel',children:[
-      button(-1),
+    h.jsxs('main',{className:'carousel-main'+(mode==='preview'?' carousel-preview-mode':''),ref:mainRef,'aria-label':'Portfolio carousel','aria-roledescription':'carousel',children:[
+      mode==='chevrons'?button(-1):index>0?h.jsx(Peek,{projectKey:keys[index-1],direction:-1,onClick:()=>move(index-1)},'prev-'+keys[index-1]):null,
       h.jsx('div',{className:'carousel-viewport',ref:slideRef,onTouchStart:e=>{const t=e.touches[0];touch.current=e.touches.length===1?[t.clientX,t.clientY]:null;},onTouchCancel:()=>touch.current=null,onTouchEnd:e=>{if(!touch.current)return;const t=e.changedTouches[0];const [x,y]=touch.current;touch.current=null;const dx=t.clientX-x,dy=t.clientY-y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.35)move(index+(dx<0?1:-1));},children:[previous!==null?h.jsx('div',{className:'carousel-slide-out','aria-hidden':true,ref:node=>{if(node)node.inert=true;},style:{'--slide-direction':direction},children:renderSlide(keys[previous])},'out-'+generation):null,h.jsx('div',{className:'carousel-slide'+(generation?' carousel-slide-in':''),style:{'--slide-direction':direction},role:'group','aria-roledescription':'slide','aria-label':title(key)+' ('+(index+1)+' of '+keys.length+')',children:renderSlide(key)},key)]}),
-      button(1),
+      mode==='chevrons'?button(1):index<keys.length-1?h.jsx(Peek,{projectKey:keys[index+1],direction:1,onClick:()=>move(index+1)},'next-'+keys[index+1]):null,
       h.jsx('div',{className:'carousel-pagination','aria-label':'Choose a slide',children:keys.map((k,n)=>h.jsx('button',{type:'button','aria-label':title(k),'aria-current':n===index?'true':undefined,onClick:()=>move(n),children:h.jsx('span',{})},k))}),
+      h.jsx(NavigationToggle,{mode,setMode}),
       h.jsx('span',{className:'carousel-sr-only',role:'status',children:title(key)+' — '+(index+1)+' of '+keys.length})
     ]})
   ]});

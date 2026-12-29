@@ -78,3 +78,47 @@ body:has(.carousel-shell){margin:0;background:#fff}
 html:has(.carousel-shell),body:has(.carousel-shell),.carousel-viewport{scrollbar-width:none}
 html:has(.carousel-shell)::-webkit-scrollbar,body:has(.carousel-shell)::-webkit-scrollbar,.carousel-viewport::-webkit-scrollbar{display:none}
 @media(prefers-reduced-motion:reduce){.carousel-slide-in{animation:none}.carousel-slide-out{display:none}.carousel-pagination button span{transition:none}}
+
+/* The same floating control pattern as Playground, with two navigation choices. */
+.carousel-main{padding-bottom:80px}
+.carousel-mode-switch{position:fixed;z-index:30;left:50%;bottom:max(16px,env(safe-area-inset-bottom,16px));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px;border:1px solid rgb(37 39 45 / 12%);border-radius:12px;background:#25272d7f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#f0f1f3}
+.carousel-mode-switch button{position:relative;display:grid;place-items:center;width:40px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:white;cursor:pointer;transition:background .18s ease,color .18s ease}
+.carousel-mode-switch button[aria-pressed=true]{background:#fff;color:#343d4f}
+.carousel-mode-switch button::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:0;transform:translateX(-50%);transition:opacity .18s ease;pointer-events:none}
+.carousel-mode-switch button[aria-pressed=true]::after{opacity:1}
+.carousel-mode-switch button:not([aria-pressed=true]):hover{background:#25272d38}
+.carousel-mode-switch button:focus-visible{outline:2px solid #20ad8a;outline-offset:-2px}
+.carousel-mode-switch svg{width:20px;height:20px;display:block}
+.carousel-preview-mode{position:relative;max-width:none;overflow-x:clip}
+.carousel-peek{position:absolute;z-index:2;top:var(--peek-y,45%);transform:translateY(-50%);width:clamp(44px,6vw,84px);height:min(58svh,600px);padding:0;border:0;background:transparent;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.carousel-peek-prev{left:0}
+.carousel-peek-next{right:0}
+.carousel-peek-art{position:absolute;display:block;top:50%;height:min(58svh,600px);width:auto;max-width:none;opacity:.58;transition:opacity .2s ease;pointer-events:none;user-select:none}
+.carousel-peek-prev .carousel-peek-art{left:0;transform:translate(-90%,-50%)}
+.carousel-peek-next .carousel-peek-art{right:0;transform:translate(90%,-50%)}
+.carousel-peek:hover .carousel-peek-art,.carousel-peek:focus-visible .carousel-peek-art{opacity:1}
+.carousel-peek:focus-visible{outline-offset:-3px!important}
+.carousel-peek-wide .carousel-peek-art{width:min(54vw,600px);height:auto;max-height:min(58svh,600px);object-fit:contain}
+.carousel-peek-reel{aspect-ratio:16/9;display:grid;place-items:center;background:#f5f6f7;border:1px solid #e7e8ea;border-radius:20px;color:#aeb4bd}
+.carousel-peek-reel svg{width:42px;height:42px;fill:currentColor}
+/* Let artwork travel across the frame while the copy transitions separately. */
+.carousel-preview-mode .carousel-slide-in,.carousel-preview-mode .carousel-slide-out{animation:none}
+.carousel-preview-mode .carousel-slide-in :is(.carousel-project-art,.carousel-video-placeholder){animation:carousel-art-in .42s cubic-bezier(.22,.75,.25,1) both}
+.carousel-preview-mode .carousel-slide-out :is(.carousel-project-art,.carousel-video-placeholder){animation:carousel-art-out .42s cubic-bezier(.22,.75,.25,1) both}
+.carousel-preview-mode .carousel-slide-in :is(.carousel-project-copy,.carousel-reel p){animation:carousel-copy-in .34s cubic-bezier(.22,.75,.25,1) both}
+.carousel-preview-mode .carousel-slide-out :is(.carousel-project-copy,.carousel-reel p){animation:carousel-copy-out .27s cubic-bezier(.22,.75,.25,1) both}
+@keyframes carousel-art-in{from{opacity:0;transform:translateX(calc(var(--slide-direction)*clamp(100px,20vw,280px)))}to{opacity:1;transform:translateX(0)}}
+@keyframes carousel-art-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(calc(var(--slide-direction)*clamp(-280px,-20vw,-100px)))}}
+@keyframes carousel-copy-in{from{opacity:0;transform:translateX(calc(var(--slide-direction)*20px))}to{opacity:1;transform:translateX(0)}}
+@keyframes carousel-copy-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(calc(var(--slide-direction)*-20px))}}
+@media(max-width:680px){
+ .carousel-preview-mode .carousel-project-art img{max-width:calc(100% - 48px)}
+ .carousel-preview-mode .carousel-reel{width:calc(100% - 48px)}
+ .carousel-peek{height:min(38svh,320px);width:44px}
+ .carousel-peek-art{height:min(38svh,320px)}
+ .carousel-peek-wide .carousel-peek-art{width:min(65vw,400px);max-height:min(38svh,320px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .carousel-preview-mode .carousel-slide-in *, .carousel-preview-mode .carousel-slide-out *{animation:none!important}
+ .carousel-peek-art,.carousel-mode-switch button,.carousel-mode-switch button::after{transition:none}
+}
