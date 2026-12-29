@@ -89,13 +89,14 @@ html:has(.carousel-shell)::-webkit-scrollbar,body:has(.carousel-shell)::-webkit-
 .carousel-mode-switch button:not([aria-pressed=true]):hover{background:#25272d38}
 .carousel-mode-switch button:focus-visible{outline:2px solid #20ad8a;outline-offset:-2px}
 .carousel-mode-switch svg{width:20px;height:20px;display:block}
-.carousel-preview-mode{position:relative;max-width:none;overflow-x:clip}
-.carousel-peek{position:absolute;z-index:2;top:var(--peek-y,45%);transform:translateY(-50%);width:clamp(44px,6vw,84px);height:min(58svh,600px);padding:0;border:0;background:transparent;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.carousel-preview-mode{--peek-width:clamp(64px,12vw,150px);position:relative;max-width:none;overflow-x:clip}
+@media(min-width:681px){.carousel-preview-mode{grid-template-columns:max(var(--arrow-size),calc(var(--peek-width) - clamp(16px,3vw,44px))) minmax(0,1fr) max(var(--arrow-size),calc(var(--peek-width) - clamp(16px,3vw,44px)))}}
+.carousel-peek{position:absolute;z-index:2;top:var(--peek-y,45%);transform:translateY(-50%);width:var(--peek-width);height:min(58svh,600px);padding:0;border:0;background:transparent;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .carousel-peek-prev{left:0}
 .carousel-peek-next{right:0}
-.carousel-peek-art{position:absolute;display:block;top:50%;height:min(58svh,600px);width:auto;max-width:none;opacity:.58;transition:opacity .2s ease;pointer-events:none;user-select:none}
-.carousel-peek-prev .carousel-peek-art{left:0;transform:translate(-90%,-50%)}
-.carousel-peek-next .carousel-peek-art{right:0;transform:translate(90%,-50%)}
+.carousel-peek-art{position:absolute;display:block;top:50%;height:min(58svh,600px);width:auto;max-width:none;opacity:.6;transition:opacity .2s ease;pointer-events:none;user-select:none}
+.carousel-peek-prev .carousel-peek-art{left:0;transform:translate(-75%,-50%)}
+.carousel-peek-next .carousel-peek-art{right:0;transform:translate(75%,-50%)}
 .carousel-peek:hover .carousel-peek-art,.carousel-peek:focus-visible .carousel-peek-art{opacity:1}
 .carousel-peek:focus-visible{outline-offset:-3px!important}
 .carousel-peek-wide .carousel-peek-art{width:min(54vw,600px);height:auto;max-height:min(58svh,600px);object-fit:contain}
@@ -112,9 +113,10 @@ html:has(.carousel-shell)::-webkit-scrollbar,body:has(.carousel-shell)::-webkit-
 @keyframes carousel-copy-in{from{opacity:0;transform:translateX(calc(var(--slide-direction)*20px))}to{opacity:1;transform:translateX(0)}}
 @keyframes carousel-copy-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(calc(var(--slide-direction)*-20px))}}
 @media(max-width:680px){
- .carousel-preview-mode .carousel-project-art img{max-width:calc(100% - 48px)}
- .carousel-preview-mode .carousel-reel{width:calc(100% - 48px)}
- .carousel-peek{height:min(38svh,320px);width:44px}
+ .carousel-preview-mode{--peek-width:min(72px,16vw)}
+ .carousel-preview-mode .carousel-project-art img{max-width:calc(100% - 2 * var(--peek-width) + 24px)}
+ .carousel-preview-mode .carousel-reel{width:calc(100% - 2 * var(--peek-width) + 24px)}
+ .carousel-peek{height:min(38svh,320px)}
  .carousel-peek-art{height:min(38svh,320px)}
  .carousel-peek-wide .carousel-peek-art{width:min(65vw,400px);max-height:min(38svh,320px)}
 }
