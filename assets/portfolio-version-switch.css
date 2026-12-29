@@ -1,0 +1,288 @@
+.portfolio-version-switch{position:relative;display:inline-flex;flex:none;align-items:center;color:#343d4f;font:500 13px Poppins,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;z-index:12}
+.portfolio-version-switch .version-switch-trigger{box-sizing:border-box;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:8px;background:rgb(52 61 79 / 5%);color:#343d4f;cursor:pointer;transition:background .15s}
+.portfolio-version-switch .version-switch-trigger:hover,.portfolio-version-switch .version-switch-trigger[aria-expanded=true]{background:rgb(52 61 79 / 10%)}
+.version-switch-trigger svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.version-switch-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.version-switch-menu{position:absolute;box-sizing:border-box;right:0;top:calc(100% + 8px);width:190px;padding:5px;background:#fff;border:1px solid #e3e5e8;border-radius:11px;box-shadow:0 7px 24px #343d4f17;animation:version-switch-in .16s ease-out;transform-origin:top right}
+.version-switch-menu[hidden]{display:none!important}
+.version-switch-menu a{box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px;color:#343d4f;text-decoration:none;border-radius:7px;white-space:nowrap;line-height:1.4}
+.version-switch-menu a:hover,.version-switch-menu a:focus-visible{background:#f4f5f6}
+.version-switch-menu a[aria-current=page]{background:#f4f5f6}
+.version-switch-menu svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.version-switch-current{margin-left:auto;color:#343d4f;font-size:13px}
+.version-switch-trigger:focus-visible,.version-switch-menu a:focus-visible{outline:2px solid #20ad8a;outline-offset:2px}
+@keyframes version-switch-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.version-switch-menu,.version-switch-trigger svg{animation:none;transition:none}}
+
+/* Classic hero: one shared content width for the copy, action and collage.
+   Keep the original artwork cap and responsive page gutters. */
+#main .framer-HlID3 [data-framer-name="Frame 138512"] {
+  --hero-content-width: 1120px;
+  padding-inline: max(clamp(16px, 5vw, 100px), calc((100% - var(--hero-content-width)) / 2));
+  box-sizing: border-box;
+}
+#main .framer-HlID3 [data-framer-name="Frame 138512"] [data-framer-name="Frame 135182"] {
+  max-width: min(100%, var(--hero-content-width));
+  margin-inline: auto;
+}
+#main .framer-HlID3 [data-framer-name="Frame 138512"] > [data-framer-component-type="RichTextContainer"] {
+  width: min(100%, 850px);
+}
+/* Preserve the original top-right navigation placement on Classic. */
+.portfolio-nav nav > .portfolio-version-switch.is-nav-action { margin-left: -12px; }
+.portfolio-nav nav:has(> .portfolio-version-switch.is-nav-action) > .portfolio-nav-links { flex: 1; }
+@media(max-width:720px) {
+  .portfolio-nav nav:has(> .portfolio-version-switch.is-nav-action) > .portfolio-nav-links { flex: 1 0 100%; }
+  .portfolio-nav nav:has(> .portfolio-version-switch.is-nav-action) > .portfolio-resume { margin-left: auto; }
+  .portfolio-nav nav > .portfolio-version-switch.is-nav-action { margin-left: -8px; }
+}
+/* The header already spans the exact tile columns; let it own the switch. */
+.playground-page .playground-intro {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 5px;
+  overflow: visible;
+}
+.playground-page .playground-intro > h1 { grid-column: 1; grid-row: 1; }
+.playground-page .playground-intro > p { grid-column: 1; grid-row: 2; }
+.playground-page .playground-intro > .portfolio-version-switch.is-grid-header {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  justify-self: end;
+  align-self: center;
+}
+.playground-page[data-intro-visible="false"] .portfolio-version-switch,
+body:has(.playground-sheet-backdrop) .portfolio-version-switch.is-grid-header,
+body:has(.playground-search-anchor.is-open) .portfolio-version-switch.is-grid-header { visibility: hidden; }
+
+/* Match Classic's Resume action, in the same group as the grid switch. */
+.portfolio-version-switch.is-grid-header { gap: 8px; }
+.portfolio-version-switch.is-grid-header > .portfolio-resume {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(52 61 79 / 5%);
+  color: #343d4f;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.portfolio-version-switch.is-grid-header > .portfolio-resume:hover { background: rgb(52 61 79 / 8%); }
+.portfolio-version-switch.is-grid-header > .portfolio-resume:focus-visible { outline: 2px solid #20ad8a; outline-offset: 2px; }
+@media(max-width:390px) {
+  .playground-page .playground-intro { column-gap: 8px; }
+  .portfolio-version-switch.is-grid-header { gap: 6px; }
+  .portfolio-version-switch.is-grid-header > .portfolio-resume { padding-inline: 12px; }
+}
+/* One pixel-aligned outline, including empty and transitioning tiles.
+   Clip exported artwork inside the same outer radius; its embedded edge
+   must not compete with the live tile stroke. */
+.playground-page > .playground-tile-slot,
+.playground-page > .playground-card {
+  box-sizing: border-box;
+  border: 1px solid #e3e3e3 !important;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #fff;
+}
+.playground-page > .playground-tile-slot > .playground-card {
+  border: 0 !important;
+  border-radius: 0;
+}
+.playground-page > .playground-tile-slot .playground-artwork img {
+  object-fit: cover;
+  transform: scale(1.03);
+  transform-origin: center;
+}
+
+/* Case study navigation: shared gutters, centered links, and a true back action. */
+.portfolio-case-page .portfolio-nav nav {
+  max-width:1160px;
+  display:grid;
+  grid-template-columns:40px minmax(0,1fr) auto minmax(0,1fr) 40px;
+  gap:8px;
+  align-items:center;
+}
+.portfolio-case-page .portfolio-nav-home {
+  grid-column:1 / 3; justify-self:start;
+  display:inline-flex; align-items:center; gap:6px; min-height:40px;
+  font-weight:500; line-height:1.4;
+}
+.portfolio-case-page .portfolio-nav-home::before,
+.playground-sheet:has(.case-study) .playground-sheet-close::before {
+  content:""; flex:none; width:16px; height:16px; background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m15 18-6-6 6-6' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.portfolio-case-page .portfolio-nav-links {grid-column:3; justify-self:center; flex:none!important;}
+.portfolio-case-page .portfolio-nav .portfolio-resume {grid-column:4; justify-self:end; margin:0;}
+.portfolio-case-page .portfolio-nav nav > .is-nav-action {grid-column:5; margin:0; justify-self:end;}
+@media(max-width:900px){
+  .portfolio-case-page .portfolio-nav nav {grid-template-columns:minmax(0,1fr) auto 40px; gap:8px;}
+  .portfolio-case-page .portfolio-nav-home {grid-column:1; grid-row:1;}
+  .portfolio-case-page .portfolio-nav .portfolio-resume {grid-column:2; grid-row:1;}
+  .portfolio-case-page .portfolio-nav nav > .is-nav-action {grid-column:3; grid-row:1;}
+  .portfolio-case-page .portfolio-nav-links {grid-column:1 / -1; grid-row:2; justify-self:start; justify-content:flex-start; gap:4px clamp(12px,3vw,30px);}
+}
+.case-study .case-hero {align-items:start;}
+.case-study .case-hero-media {margin:0; align-self:start;}
+.case-study .case-intro {align-self:start;}
+/* Grid child routes are a case-study sheet. Keep its navigation inside the sheet. */
+.playground-sheet:has(.case-study) .playground-sheet-toolbar {
+  justify-content:space-between; align-items:center; gap:8px;
+  padding-inline:clamp(16px,4vw,36px);
+}
+.playground-sheet:has(.case-study) .playground-sheet-close {
+  display:inline-flex; align-items:center; justify-content:flex-start; gap:6px;
+  width:auto; min-height:40px; padding:0; background:transparent; color:#343d4f;
+  border-radius:8px; font:500 13px/1.4 Poppins,sans-serif;
+}
+.playground-sheet:has(.case-study) .playground-sheet-close svg {display:none;}
+.playground-sheet:has(.case-study) .playground-sheet-close::after {content:"Back";}
+.portfolio-version-switch.is-sheet-action {gap:8px;}
+.portfolio-version-switch.is-sheet-action > .portfolio-resume {font:inherit;}
+
+/* Three portfolio modes share one responsive splash. */
+.version-chooser {width:min(100%,620px);}
+.version-chooser .version-options {grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,600px);gap:clamp(8px,2.6vw,20px);}
+.version-icon-carousel {display:block;width:clamp(56px,12vw,84px);}
+.version-icon-carousel svg {display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+@media(max-width:480px){.version-chooser .version-card {padding:10px;border-radius:16px;} .version-chooser .version-icon {width:min(100%,56px);} .version-chooser .version-option p {font-size:10px;}}
+
+/* Classic layout: identical header tracks on the home and every case study.
+   The invisible home spacer occupies the same track as Back. */
+:is(#main,.portfolio-case-page) .portfolio-nav nav {
+  box-sizing:border-box;
+  width:100%;
+  max-width:1160px;
+  margin:0 auto;
+  padding:14px clamp(16px,4vw,40px);
+  display:grid;
+  grid-template-columns:40px minmax(0,1fr) auto minmax(0,1fr) 40px;
+  gap:8px;
+  align-items:center;
+}
+:is(#main,.portfolio-case-page) .portfolio-nav nav > :is(.portfolio-nav-home,.portfolio-nav-spacer) {
+  grid-column:1 / 3;
+  grid-row:1;
+  justify-self:start;
+}
+:is(#main,.portfolio-case-page) .portfolio-nav nav > .portfolio-nav-spacer {
+  width:100%;
+  height:40px;
+  visibility:hidden;
+  pointer-events:none;
+}
+:is(#main,.portfolio-case-page) .portfolio-nav nav > .portfolio-nav-links {
+  grid-column:3;
+  grid-row:1;
+  justify-self:center;
+  flex:none;
+}
+:is(#main,.portfolio-case-page) .portfolio-nav-links > a {
+  text-align:center;
+  white-space:nowrap;
+}
+:is(#main,.portfolio-case-page) .portfolio-nav-links > a[data-nav-label]::after {
+  content:attr(data-nav-label);
+  display:block;
+  height:0;
+  overflow:hidden;
+  visibility:hidden;
+  font-weight:600;
+}
+:is(#main,.portfolio-case-page) .portfolio-nav nav > .portfolio-resume {
+  grid-column:4;
+  grid-row:1;
+  justify-self:end;
+  margin:0;
+}
+:is(#main,.portfolio-case-page) .portfolio-nav nav > .portfolio-version-switch.is-nav-action {
+  grid-column:5;
+  grid-row:1;
+  justify-self:end;
+  margin:0;
+}
+@media(max-width:900px) {
+  :is(#main,.portfolio-case-page) .portfolio-nav nav {
+    grid-template-columns:minmax(0,1fr) auto 40px;
+  }
+  :is(#main,.portfolio-case-page) .portfolio-nav nav > :is(.portfolio-nav-home,.portfolio-nav-spacer) {grid-column:1;grid-row:1;}
+  :is(#main,.portfolio-case-page) .portfolio-nav nav > .portfolio-resume {grid-column:2;grid-row:1;}
+  :is(#main,.portfolio-case-page) .portfolio-nav nav > .portfolio-version-switch.is-nav-action {grid-column:3;grid-row:1;}
+  :is(#main,.portfolio-case-page) .portfolio-nav nav > .portfolio-nav-links {
+    grid-column:1 / -1;grid-row:2;justify-self:start;justify-content:flex-start;
+    gap:4px clamp(12px,3vw,30px);
+  }
+}
+
+/* Classic case-study logos: identical 208 x 64 reserved box, optical sizing
+   and the same approved brand palette used by the Playground wordmarks. */
+@supports (mask-image: url("")) {
+  .portfolio-case-page .case-intro:has(> .case-logo) {
+    position:relative;
+    --logo-box-width:208px;
+    --logo-box-height:64px;
+    /* Explicit first row: the next row (headline) begins at the same
+       vertical position regardless of the logo's intrinsic dimensions. */
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:var(--logo-box-height);
+    grid-auto-rows:max-content;
+    align-content:start;
+    --brand-shift:0px;
+  }
+  .portfolio-case-page .case-intro > .case-logo {
+    grid-area:1 / 1;
+    align-self:center;
+    justify-self:start;
+    width:var(--logo-box-width);
+    height:var(--logo-box-height);
+    min-height:var(--logo-box-height);
+    max-width:100%;
+    max-height:none;
+    object-fit:contain;
+    object-position:left center;
+    opacity:0;
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo)::before {
+    content:"";
+    grid-area:1 / 1;
+    align-self:center;
+    justify-self:start;
+    pointer-events:none;
+    transform:translateY(var(--brand-shift));
+    width:var(--brand-width);
+    height:var(--brand-height);
+    max-width:100%;
+    background:var(--brand-ink);
+    mask:var(--brand-mark) left center / contain no-repeat;
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo[alt="Empower"]) {
+    --brand-mark:url("/media/6s49BP4awNcNEMssMeyMWYsZBr8-ca48dad1.png");
+    --brand-width:128px; --brand-height:54px;
+    --brand-ink:linear-gradient(to bottom,#DB1830 0% 63%,#002554 63% 100%);
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo[alt="Chick-fil-A"]) {
+    --brand-mark:url("/media/IbpC8td8diUjLX5tX9v4Cp54q34-55640518.png");
+    --brand-width:140px; --brand-height:60px;
+    --brand-ink:#C8102E;
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo[alt="Motive"]) {
+    --brand-mark:url("/media/5sJiyr68JGdMy9iOHyPEx3LN1s-a31844b0.png");
+    --brand-width:112px; --brand-height:34px; --brand-shift:3px;
+    --brand-ink:#000;
+  }
+  .portfolio-case-page .case-intro:has(> .case-logo[alt="CHG Healthcare"]) {
+    --brand-mark:url("/media/tGIHTRyqSQ0dZmG42jc0p02wis-f4cbe3a9.png");
+    --brand-width:208px; --brand-height:33px;
+    --brand-ink:linear-gradient(to right,#F5811E 0% 15.4%,#81BA41 15.4% 29.8%,#00A4E3 29.8% 45.3%,#54565B 45.3% 100%);
+  }
+}
