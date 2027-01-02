@@ -242,3 +242,14 @@ details[open]>.year-header svg,details[open]>.group-header svg,details[open]>.we
 
 #entryRichNotes{display:grid;gap:7px;min-width:0}
 #entryRichNotes .rich-editor{min-height:100px;height:auto;max-height:none;overflow:visible;overflow-wrap:anywhere;word-break:break-word}
+
+/* Compact actions share the task title row; chevron retains disclosure semantics. */
+.todo-card-title{gap:5px;align-items:flex-start}
+.task-header-actions{display:flex;align-items:center;gap:1px;flex:none}
+.task-icon-button{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:5px;color:var(--muted);background:transparent;flex:none}
+.task-icon-button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.task-icon-button:hover{background:#e8f0e6;color:var(--green)}
+.task-icon-button.danger:hover{background:#f9e8e8;color:#a33a3a}
+.task-icon-button:focus-visible{outline:2px solid #699480;outline-offset:1px}
+.task-icon-button.task-expand[aria-expanded=true] svg{transform:rotate(180deg)}
+@media(pointer:coarse){.task-icon-button{width:26px;height:28px}}
