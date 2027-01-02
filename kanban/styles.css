@@ -278,3 +278,20 @@ details[open]>.year-header svg,details[open]>.group-header svg,details[open]>.we
 
 /* Creation-only image attachments and read-only private viewer. */
 #entryImagePicker{display:grid;gap:6px} .entry-image-toolbar{display:flex;align-items:center;gap:8px} .entry-image-button{display:inline-flex;align-items:center;justify-content:center;position:relative;width:38px;height:34px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--green)} .entry-image-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.entry-image-button .image-add-badge{position:absolute;width:12px;height:12px;right:3px;bottom:3px;background:white;border-radius:50%;stroke-width:2}#entryImageCount,#entryImageStatus{font-size:12px;color:var(--muted);margin:0}#entryImageStatus:empty{display:none}#entryImageList{display:grid;gap:5px}#entryImageList:empty{display:none}.entry-image-item{display:flex;align-items:center;gap:8px;min-width:0}.entry-image-item img{width:34px;height:34px;border-radius:5px;object-fit:cover;background:#e9ede7}.entry-image-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}.task-image-links{display:grid;gap:4px;padding:4px 0 2px}.task-image-link{display:flex;align-items:center;gap:7px;text-align:left;min-width:0;font-size:12px;padding:5px;color:var(--green);border-radius:5px}.task-image-link span{overflow-wrap:anywhere;min-width:0}.task-image-link svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}.task-image-link:hover{background:#e8f0e6}.task-image-viewer{width:min(92vw,900px);max-width:900px}.task-image-viewer-header{display:flex;align-items:center;gap:12px;justify-content:space-between}.task-image-viewer-header h2{font-size:16px;overflow-wrap:anywhere;min-width:0;margin:0}.task-image-viewer img{display:block;max-width:100%;max-height:70vh;object-fit:contain;margin:12px auto}.task-image-viewer #taskImageMessage:empty{display:none}.task-image-viewer a.btn{text-decoration:none;display:inline-flex;margin-top:8px}
+
+/* To Do List only: vertically stacked planning sections with independent natural heights. */
+.board.todo-board{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;max-width:100%;min-height:0;overflow:visible;scroll-snap-type:none;touch-action:auto;overscroll-behavior:auto}
+.board.todo-board>.column{flex:0 0 auto;width:100%;min-width:0;min-height:0;scroll-snap-align:none;padding:12px 14px}
+.board.todo-board .col-head{display:flex;flex-direction:row;align-items:center;min-height:36px;padding:2px 0 10px;gap:10px}
+.board.todo-board .col-title{flex:1;writing-mode:horizontal-tb;white-space:normal;margin:0}
+.board.todo-board>.todo-quick-collapsed{height:auto;min-height:0;padding:11px 14px}
+.board.todo-board .todo-quick-collapsed .col-head{min-height:24px;padding:0}
+.board.todo-board .todo-quick-collapsed .todo-collapse{order:0}
+.board.todo-board .todo-collapse[aria-expanded=true] svg{transform:rotate(180deg)}
+.board.todo-board .todo-collapse svg{transition:transform .15s}
+.board.todo-board .year-details:not([open])>.year-header{padding:3px 0;min-height:26px}
+.board.todo-board .year-details[open]>.year-header{padding:3px 0 12px}
+.board.todo-board .calendar-months{gap:8px}
+.board.todo-board .cards{grid-template-columns:minmax(0,1fr)}
+.board.todo-board .today-empty{min-height:120px}.board.todo-board .today-empty strong{max-width:none}
+@media(max-width:600px){.board.todo-board>.column{padding:10px}.board.todo-board>.todo-quick-collapsed{padding:10px}}
