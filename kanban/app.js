@@ -446,7 +446,7 @@ function expandDetails(key,fallback,cls){const d=el('details',cls);d.dataset.exp
 function expandableHeader(label,count,cls){const summary=el('summary',cls);summary.append(el('span','',label),el('span','month-count',String(count)),icon('chevron'));return summary}
 function taskContainer(slot,items,label='Add task'){
  const area=el('div','task-container');area.dataset.slot=slot;todoDrop(area,slot);const controls=scopedSelection(slot,items);if(controls)area.append(controls);
- const list=el('div','cards'),groups=new Set();for(const p of items){const key=liveGroupKey(p);if(!key){list.append(todoCard(p));continue}if(!groups.has(key)){groups.add(key);list.append(renderLiveGroup(items.filter(q=>liveGroupKey(q)===key),key,slot))}}
+ const list=el('div','cards'),groups=new Set();for(const p of thisWeekPresentation(items,slot)){const key=liveGroupKey(p);if(!key){list.append(todoCard(p));continue}if(!groups.has(key)){groups.add(key);list.append(renderLiveGroup(items.filter(q=>liveGroupKey(q)===key),key,slot))}}
  area.append(list);if(label!==null)area.append(todoAdd(slot,label));if(slot==='this-week'||/^\d{4}-\d{2}-w[1-4]$/.test(slot))area.append(applyTemplateButton('weekly',slot));if(slot.startsWith('month:')){area.append(applyTemplateButton('monthly',slot));const month=Number(slot.slice(-2));if((month-1)%3===0)area.append(applyTemplateButton('quarterly',slot))}return area
 }
 function renderTodo(){
@@ -516,7 +516,15 @@ function originMonth(p){if(Number.isInteger(p.todoOrigin?.month))return p.todoOr
 function calendarDisplaySlotFor(p){const slot=slotFor(p),o=p.todoOrigin;if(!o||o.detached||originCadence(p)!=='yearly')return slot;const month=originMonth(p),week=o.week??originMaster(p)?.todoTemplate.week;if(month&&week&&slot===weekSlot(Number(o.period),month,week))return monthSlot(Number(o.period),month);return slot}
 function displaySlotFor(p,clock=planningClock()){const slot=calendarDisplaySlotFor(p),o=p.todoOrigin,c=originCadence(p);if(!isTodo(p)||isTemplate(p)||p.todoDismissed||o?.detached||p.todoFocusSuppressed===clock.sunday)return slot;if(c==='weekly'&&o){const isCurrent=o.period===clock.sunday||o.period===clock.weekSlot;if(isCurrent&&slot!=='today'&&slot!=='unsorted')return 'this-week';if(!isCurrent&&slot==='this-week')return /^\d{4}-\d{2}-\d{2}$/.test(o.period)?sundayCalendarSlot(o.period,clock):validSlot(o.period)?o.period:slot;return slot}if(slot===clock.weekSlot)return 'this-week';if(slot===clock.monthSlot&&['monthly','quarterly','yearly'].includes(c))return 'this-week';return slot}
 function displayRanked(entries,slot){return entries.map((p,i)=>({p,i})).filter(x=>isTodo(x.p)&&!isTemplate(x.p)&&!x.p.todoDismissed&&displaySlotFor(x.p)===slot).sort((a,b)=>todoRank(a.p,a.i)-todoRank(b.p,b.i)||a.i-b.i).map(x=>x.p)}
-function liveGroupKey(p){const o=p.todoOrigin,c=originCadence(p);return o&&c?[c,o.period,c==='yearly'?originMonth(p):0,displaySlotFor(p)].join('|'):null}
+function liveGroupKey(p){const o=p.todoOrigin,c=originCadence(p);if(!o||!c)return null;const slot=displaySlotFor(p);if(c==='weekly'&&slot==='this-week')return null;return [c,o.period,c==='yearly'?originMonth(p):0,slot].join('|')}
+const weekdayLabels=[['sunday','sun'],['monday','mon'],['tuesday','tue','tues'],['wednesday','wed'],['thursday','thu','thur','thurs'],['friday','fri'],['saturday','sat']];
+function thisWeekDayRank(p){
+ if(liveGroupKey(p))return 7;
+ const title=String(p.name||'').toLowerCase().trim();
+ for(const [i,[day,...short]] of weekdayLabels.entries()){if(new RegExp('\\b'+day+'s?\\b').test(title)||short.some(abbr=>new RegExp('^'+abbr+'(?:$|[\\s.:,–—-])').test(title)))return i}
+ return 7
+}
+function thisWeekPresentation(items,slot){return slot==='this-week'?[...items].sort((a,b)=>thisWeekDayRank(a)-thisWeekDayRank(b)):items}
 function groupTitle(cadence,month=0){return cadence==='yearly'?(month?'Every '+planMonths[month-1]+' To Do':'Every Year To Do'):({weekly:'Weekly To Do',monthly:'Monthly To Do',quarterly:'Quarterly To Do'}[cadence])}
 function liveGroupTitle(p){return groupTitle(originCadence(p),originMonth(p))}
 function rollupHeader(card,title,key,open,actions=[]){const row=el('div','todo-card-title'),button=inlineButton(title,'open-project');const toggle=()=>{setExpanded(key,!open);renderTodo()};button.setAttribute('aria-expanded',String(open));button.onclick=toggle;const tools=el('div','task-header-actions');tools.append(...actions);const arrow=taskIconButton('chevron',(open?'Collapse ':'Expand ')+title,toggle,'task-expand');arrow.setAttribute('aria-expanded',String(open));tools.append(arrow);row.append(button,tools);card.append(row);return row}
