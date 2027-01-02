@@ -253,3 +253,15 @@ details[open]>.year-header svg,details[open]>.group-header svg,details[open]>.we
 .task-icon-button:focus-visible{outline:2px solid #699480;outline-offset:1px}
 .task-icon-button.task-expand[aria-expanded=true] svg{transform:rotate(180deg)}
 @media(pointer:coarse){.task-icon-button{width:26px;height:28px}}
+
+/* Separate recurring-content manager and contextual application controls. */
+.template-column{background:#eaf0eb!important;border-color:#d4e0d5!important}
+.template-group-body{display:grid;gap:6px;padding:0 6px 7px}
+.template-card{min-height:0!important;cursor:default}
+.template-card .open-project{font-weight:600}
+.template-timing{color:var(--muted);font-size:11px}
+.template-apply{display:flex;align-items:center;gap:6px;width:100%;padding:6px 3px;text-align:left;font-size:12px;color:var(--green);border-radius:6px}
+.template-apply svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.template-apply:hover{background:#dfeae0}
+.year-details>.template-apply{margin:0 0 8px}
+#templateTiming{display:grid;gap:7px}
