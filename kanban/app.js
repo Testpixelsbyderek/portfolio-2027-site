@@ -340,7 +340,7 @@ function renderSubtasks(p){
  for(const [i,item] of items.entries()){
   const row=el('div','subtask-row'),check=el('input');check.type='checkbox';check.checked=p.customChecked.includes(i);check.setAttribute('aria-label','Complete '+item.text);check.onchange=()=>change(p.id,x=>customToggle(x,i,check.checked),'Subtask updated');row.append(check);
   const label=el('span','subtask-label'+(check.checked?' done':''),item.text);row.append(label);
-  const up=inlineButton('↑'),down=inlineButton('↓'),remove=inlineButton('×');up.title='Move subtask up';down.title='Move subtask down';remove.title='Remove subtask';up.disabled=i===0;down.disabled=i===items.length-1;up.onclick=()=>shiftSubtask(p,i,-1);down.onclick=()=>shiftSubtask(p,i,1);remove.onclick=()=>editSubtasks(p,items.filter((_,j)=>j!==i),p.customChecked.filter(j=>j!==i).map(j=>j>i?j-1:j),'Subtask removed');row.append(up,down,remove);section.append(row)
+  section.append(row)
  }
  const add=el('form','subtask-add'),input=el('input');input.placeholder='Add subtask';input.setAttribute('aria-label','New subtask');input.value=subtaskDrafts.get(p.id)||'';input.maxLength=12000;input.oninput=()=>subtaskDrafts.set(p.id,input.value);const button=inlineButton('+');button.type='submit';button.setAttribute('aria-label','Add subtask');add.append(input,button);add.onsubmit=async e=>{e.preventDefault();const text=input.value.trim();if(!text||items.length>=250)return;if(await change(p.id,x=>({...x,customItems:[...x.customItems,{group:'Checklist',text}]}),'Subtask added')){subtaskDrafts.delete(p.id);renderTodo()}};section.append(add);return section
 }
