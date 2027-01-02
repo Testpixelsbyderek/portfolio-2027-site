@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id), baseStages=window.RACI_STAGES, DONE=baseStages.length, BACKLOG=-1;
+const $=id=>document.getElementById(id), baseStages=window.RACI_STAGES, DONE=baseStages.length, BACKLOG=-1, UNSORTED=-2;
 const workflowStep=(workflowKey,title,sentence,extra={})=>({workflowKey,title,role:'Product Designer',sentence,badges:['Responsible'],...extra});
 const workflowRows={
   0:[
@@ -44,8 +44,8 @@ let workflowLinks={},workflowApproachLink='';
 const isFigmaLink=v=>typeof v==='string'&&v.length<=500&&/^https:\/\/www\.figma\.com\/design\//.test(v);
 const validWorkflowLinks=x=>x&&typeof x==='object'&&Object.keys(x).every(k=>workflowKeys.includes(k)&&isFigmaLink(x[k]));
 const isNoteCard=p=>p?.noteCard===true;
-const stageOf=p=>isNoteCard(p)||p.backlog===true?BACKLOG:p.stage;
-const assignStage=(p,n)=>n===BACKLOG?{...p,backlog:true}:{...p,stage:n,backlog:false};
+const stageOf=p=>!isNoteCard(p)&&p.todo===true&&p.unsorted===true?UNSORTED:isNoteCard(p)||p.backlog===true?BACKLOG:p.stage;
+const assignStage=(p,n)=>{const {unsorted,...rest}=p;return n===UNSORTED?{...rest,stage:0,backlog:true,unsorted:true}:n===BACKLOG?{...rest,backlog:true}:{...rest,stage:n,backlog:false}};
 const isCustom=p=>p?.portfolio!==true&&Array.isArray(p?.customItems);
 const held=p=>p.blocked===true;
 const extras=p=>p.extraTasks||[];
@@ -76,12 +76,12 @@ const removeOriginalSamples=entries=>entries.filter(p=>!isOriginalSample(p));
 const countStage=(p,i)=>stages[i].rows.reduce((n,_,j)=>n+Number(hasTask(p,taskKey(i,j))),0)+stageExtras(p,i).filter(t=>t.done).length;
 const completedStages=p=>stages.reduce((n,s,i)=>n+Number(countStage(p,i)===stageTotal(p,i)),0);
 const portfolioStages=[BACKLOG,0,8,9,DONE], portfolioNames={[BACKLOG]:'Backlog',0:'To do',8:'In progress',9:'Review', [DONE]:'Complete'};
-const todoStages=[BACKLOG,0,1,2,3,DONE],todoNames={[BACKLOG]:'Backlog',0:'To do',1:'In progress',2:'Waiting',3:'Review',[DONE]:'Complete'};
+const todoStages=[UNSORTED,BACKLOG,0,1,2,3,DONE],todoNames={[UNSORTED]:'Unsorted',[BACKLOG]:'Backlog',0:'To do',1:'In progress',2:'Waiting',3:'Review',[DONE]:'Complete'};
 const workspaces=['todo','empower','portfolio'],isTodo=p=>p?.todo===true,workspaceOf=p=>isTodo(p)?'todo':p?.portfolio===true?'portfolio':'empower';
 let view='todo';
 const isPortfolio=p=>p?.portfolio===true, visibleStages=()=>view==='todo'?todoStages:view==='portfolio'?portfolioStages:[BACKLOG,...Array.from({length:DONE+1},(_,i)=>i)], nameFor=(p,s)=>isTodo(p)?todoNames[s]:isPortfolio(p)?portfolioNames[s]:stageName(s), taskTotal=p=>isCustom(p)?p.customItems.length:isPortfolio(p)?p.items.length:totalTasks+extras(p).length;
 const viewStageName=i=>view==='todo'?todoNames[i]:view==='portfolio'?portfolioNames[i]:stageName(i);
-const todoValid=p=>(p.todo===undefined||typeof p.todo==='boolean')&&(!isTodo(p)||(!isPortfolio(p)&&todoStages.includes(stageOf(p))&&(isCustom(p)||isNoteCard(p))));
+const todoValid=p=>(p.unsorted===undefined||(p.unsorted===true&&isTodo(p)&&!isNoteCard(p)))&&(p.todo===undefined||typeof p.todo==='boolean')&&(!isTodo(p)||(!isPortfolio(p)&&todoStages.includes(stageOf(p))&&(isCustom(p)||isNoteCard(p))));
 const portfolioValid=p=>!isPortfolio(p)||(portfolioStages.includes(p.stage)&&Array.isArray(p.items)&&p.items.length>0&&p.items.length<=legacyTotal&&p.items.every(t=>t&&[0,8,9].includes(t.stage)&&typeof t.text==='string'&&t.text.length>0)&&p.checked.every(k=>keys.slice(0,p.items.length).includes(k))&&typeof p.blocked==='boolean');
 const customValid=p=>p.customItems===undefined||(isCustom(p)&&p.customItems.length>0&&p.customItems.length<=250&&p.customItems.every(t=>t&&typeof t.group==='string'&&t.group.length>0&&t.group.length<=100&&typeof t.text==='string'&&t.text.length>0)&&Array.isArray(p.customChecked)&&new Set(p.customChecked).size===p.customChecked.length&&p.customChecked.every(n=>Number.isInteger(n)&&n>=0&&n<p.customItems.length));
 const extraValid=p=>p.extraTasks===undefined||(!isPortfolio(p)&&!isCustom(p)&&Array.isArray(p.extraTasks)&&p.extraTasks.length<=250&&new Set(p.extraTasks.map(t=>t?.id)).size===p.extraTasks.length&&p.extraTasks.every(t=>t&&typeof t.id==='string'&&t.id.length<=100&&Number.isInteger(t.stage)&&t.stage>=0&&t.stage<DONE&&typeof t.text==='string'&&t.text.trim().length>0&&typeof t.done==='boolean'));
@@ -111,13 +111,13 @@ for(const id of ['stage','projectMove'])options($(id));options($('jump'),true);
 function updateStatus(){const s=SharedVault.status();$('saveStatus').textContent=s;$('cloudStatus').textContent=s;$('cloudFoot').textContent='Shared account · '+s}
 async function commit(entries,message){if(busy||!state||!validEntries(entries))return false;busy=true;const previous=state;const next={entries:entries.map(upgradeWorkflow),revision:crypto.randomUUID(),history:[{date:new Date().toISOString(),entries:clone(previous.entries)},...previous.history].slice(0,20)};try{const ok=await SharedVault.save(next,previous);if(ok&&message)toast(message);return ok}finally{busy=false}}
 async function change(id,fn,message){if(!state||busy)return false;const p=state.entries.find(t=>t.id===id);if(!p)return false;const next=fn(upgradeWorkflow(clone(p)));if(!validProject(next))return false;const moved=stageOf(next)!==stageOf(p);return commit(state.entries.map(t=>t.id===id?next:t),moved?'Moved to '+nameFor(next,stageOf(next)):message)}
-function move(id,n){if(!Number.isInteger(n)||n<BACKLOG||n>DONE)return;return change(id,p=>isNoteCard(p)||isTodo(p)&&!todoStages.includes(n)||isPortfolio(p)&&!portfolioStages.includes(n)?p:assignStage(p,n),null)}
+function move(id,n){if(!Number.isInteger(n)||n<UNSORTED||n>DONE)return;return change(id,p=>isNoteCard(p)||n===UNSORTED&&!isTodo(p)||isTodo(p)&&!todoStages.includes(n)||isPortfolio(p)&&!portfolioStages.includes(n)?p:assignStage(p,n),null)}
 function scrollToStage(n){const c=$('board').querySelector('[data-stage="'+n+'"]');if(c)c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})}
 const completedOpen={todo:false,empower:false,portfolio:false};
 const openEmpty={todo:new Set(),empower:new Set(),portfolio:new Set()};
 function render(){if(!state)return;const projects=state.entries.map(upgradeWorkflow).filter(p=>workspaceOf(p)===view),filter=$('filter').value,query=$('search').value.trim().toLowerCase(),visible=projects.filter(p=>(filter==='all'||filter==='active'&&stageOf(p)!==DONE||filter==='complete'&&stageOf(p)===DONE||filter==='sample'&&p.sample)&&(!query||(p.name+' '+p.description+(isNoteCard(p)?' '+projectNotes(p).map(n=>n.text).join(' '):'')).toLowerCase().includes(query)));
 const board=$('board'),left=board.scrollLeft;board.replaceChildren();
-for(const i of visibleStages()){const col=el('section','column');col.dataset.stage=i;col.setAttribute('aria-label',viewStageName(i));const header=el('header','col-head');const num=el('span','stage-no',i===BACKLOG?'—':i===DONE?'✓':String(view==='todo'?todoStages.indexOf(i):view==='portfolio'?portfolioStages.indexOf(i):i+1).padStart(2,'0'));const title=el('h2','col-title',viewStageName(i));const inCol=visible.filter(p=>stageOf(p)===i).sort((a,b)=>Number(held(a))-Number(held(b)));const emptyCol=!inCol.length;if(!emptyCol)openEmpty[view].delete(i);const compact=view!=='todo'&&emptyCol&&!openEmpty[view].has(i);col.classList.toggle('column-compact',compact);
+for(const i of visibleStages()){const col=el('section','column');col.dataset.stage=i;col.setAttribute('aria-label',viewStageName(i));const header=el('header','col-head');const num=el('span','stage-no',i===UNSORTED?'↓':i===BACKLOG?'—':i===DONE?'✓':String(view==='todo'?todoStages.indexOf(i)-1:view==='portfolio'?portfolioStages.indexOf(i):i+1).padStart(2,'0'));const title=el('h2','col-title',viewStageName(i));const inCol=visible.filter(p=>stageOf(p)===i).sort((a,b)=>Number(held(a))-Number(held(b)));const emptyCol=!inCol.length;if(!emptyCol)openEmpty[view].delete(i);const compact=view!=='todo'&&emptyCol&&!openEmpty[view].has(i);col.classList.toggle('column-compact',compact);
 if(emptyCol&&view!=='todo'){const badge=el('button','stage-no stage-trigger',num.textContent);badge.type='button';badge.setAttribute('aria-label',(compact?'Expand ':'Collapse ')+title.textContent);badge.setAttribute('aria-expanded',String(!compact));badge.title=title.textContent;badge.onclick=()=>{compact?openEmpty[view].add(i):openEmpty[view].delete(i);render();$('board').querySelector('[data-stage="'+i+'"] .stage-trigger')?.focus({preventScroll:true})};header.append(badge)}else header.append(num);header.append(title,el('span','col-count',String(inCol.length)));const cards=el('div','cards');
 for(const p of inCol){if(isNoteCard(p)){const card=el('button','project standalone-note');card.type='button';card.dataset.project=p.id;card.setAttribute('aria-label','Edit note: '+projectNotes(p)[0].text.slice(0,80));const label=el('span','standalone-label');label.append(icon('edit'),document.createTextNode('Note'));card.append(label,el('span','standalone-text',projectNotes(p).map(n=>n.text).join('\n\n')));card.onclick=()=>openStandaloneNote(p);cards.append(card);continue}const card=el('article','project'+(held(p)?' on-hold':''));card.draggable=!matchMedia('(hover: none) and (pointer: coarse)').matches;card.dataset.project=p.id;card.onclick=e=>{if(!e.target.closest('button,select,a,input,label,textarea')&&!dragging&&Date.now()>suppressClickUntil)openProject(p.id)};card.ondragstart=e=>{if(e.target.closest('select')){e.preventDefault();return}dragging=p.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',p.id);card.classList.add('dragging')};card.ondragend=()=>{suppressClickUntil=Date.now()+250;dragging=null;document.querySelectorAll('.dragover,.dragging').forEach(n=>n.classList.remove('dragover','dragging'))};const title=el('button','open-project',p.name);title.type='button';title.onclick=e=>{if(e.detail===0||(!dragging&&Date.now()>suppressClickUntil))openProject(p.id)};card.append(title);if(p.description)card.append(el('div','project-desc',p.description));const progress=el('div','progress'),bar=el('span');bar.style.width=(checkedCount(p)/taskTotal(p)*100)+'%';progress.append(bar);const meta=el('div','card-meta');const status=el('span','',checkedCount(p)+'/'+taskTotal(p)+' tasks');const select=el('select','mini-move');select.setAttribute('aria-label','Move '+p.name);const placeholder=el('option','','Move…');placeholder.value='';select.append(placeholder);for(const j of visibleStages()){const opt=el('option','',view==='todo'?todoNames[j]:view==='portfolio'?portfolioNames[j]:j===BACKLOG?'Backlog':j===DONE?'Complete':stages[j].title);opt.value=j;opt.disabled=j===stageOf(p);select.append(opt)}select.onchange=()=>{const v=select.value;select.value='';if(v!=='')move(p.id,Number(v))};select.onpointerdown=e=>e.stopPropagation();select.onclick=e=>e.stopPropagation();select.ondragstart=e=>{e.preventDefault();e.stopPropagation()};meta.append(status,select);if(held(p))meta.insertBefore(el('span','hold-tag','On hold'),select);if(p.sample){const tag=el('span','demo-tag','Sample');meta.insertBefore(tag,select)}card.append(progress,meta);cards.append(card)}
 if(!inCol.length)cards.append(el('div','drop-hint',view==='todo'?'No tasks':'No projects'));col.ondragover=e=>{if(dragging){e.preventDefault();e.dataTransfer.dropEffect='move';col.classList.add('dragover')}};col.ondragleave=e=>{if(!col.contains(e.relatedTarget))col.classList.remove('dragover')};col.ondrop=e=>{e.preventDefault();col.classList.remove('dragover');if(dragging){const id=dragging;dragging=null;suppressClickUntil=Date.now()+250;move(id,i)}};const add=el('button','add-col');add.type='button';add.append(icon('plus'),document.createTextNode(view==='todo'?'Add task':'Add project'));add.onclick=()=>openEntry(null,i===DONE?BACKLOG:i);col.append(header);if(i===DONE){const toggle=el('button','complete-toggle'),label=el('span'),chev=icon('chevron');toggle.type='button';cards.id='completed-'+view;toggle.setAttribute('aria-controls',cards.id);toggle.append(label,chev);const update=()=>{const open=completedOpen[view];toggle.setAttribute('aria-expanded',String(open));label.textContent=open?'Hide completed':'Show completed';cards.hidden=!open};update();toggle.onclick=()=>{completedOpen[view]=!completedOpen[view];update()};col.append(toggle,cards)}else col.append(cards,add);board.append(col)}
@@ -234,8 +234,13 @@ async function maybeUpgrade(){if(upgrading||busy||!state||SharedVault.status()!=
 const EMPOWER_BATCH='kanban-empower-import-v1',PORTFOLIO_BATCH='kanban-portfolio-reconcile-v1';
 const normalizeName=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function reconcileImports(entries,history,rows){
- const next=[...entries];let changed=0,portfolioFound=0,portfolioRemoved=0,portfolioExpected=0;
+ const next=[...entries];let changed=0,portfolioFound=0,portfolioRemoved=0,portfolioExpected=0,daylistAdded=0;const pending=[];
  for(const row of rows){if(!validEntries(row.payload))throw Error('Invalid imported checklist');
+  if(row.batch.startsWith('daylist-todo:')){
+   if(row.payload.some(p=>!isTodo(p)||stageOf(p)!==UNSORTED||!p.id.startsWith('daylist-')))throw Error('Invalid Daylist import');
+   for(const p of row.payload){if(next.some(x=>x.id===p.id)||history.some(h=>h.entries.some(x=>x.id===p.id)))continue;if(next.length>=250){pending.push(row.batch);break}next.push(p);changed++;daylistAdded++}
+   continue;
+  }
   for(const incoming of row.payload){const empower=row.batch===EMPOWER_BATCH;if(isTodo(incoming)||isPortfolio(incoming)===empower)throw Error('Invalid imported workspace');
    const {importAliases,...p}=incoming;const names=new Set([p.name,...(Array.isArray(importAliases)?importAliases.filter(x=>typeof x==='string'):[])].map(normalizeName));
    const match=x=>!isNoteCard(x)&&workspaceOf(x)===workspaceOf(p)&&(x.id===p.id||(p.sourceUrl&&x.sourceUrl===p.sourceUrl)||names.has(normalizeName(x.name)));
@@ -246,11 +251,11 @@ function reconcileImports(entries,history,rows){
    next.push(p);changed++;if(audit)portfolioFound++;
   }
  }
- return {next,changed,portfolioFound,portfolioRemoved,portfolioExpected};
+ return {next,changed,portfolioFound,portfolioRemoved,portfolioExpected,daylistAdded,pending};
 }
 async function maybeImport(){if(importing||!state||busy||SharedVault.status()!=='Synced across devices')return;importing=true;try{const rows=(await SharedVault.portfolioQueue()).filter(r=>r.batch!==CONFIG_BATCH);if(!state||busy||SharedVault.status()!=='Synced across devices')return;if(!rows.length){importComplete=true;return}
- const result=reconcileImports(state.entries,state.history,rows);if(result.changed){await commit(result.next,'Figma projects imported');return}
- await SharedVault.ackPortfolio(rows.map(r=>r.batch));importComplete=true;if(result.portfolioExpected)toast('Portfolio: '+result.portfolioFound+'/'+result.portfolioExpected+' Figma cards accounted for'+(result.portfolioRemoved?' · '+result.portfolioRemoved+' previously removed':''));
+ const result=reconcileImports(state.entries,state.history,rows);if(result.changed){await commit(result.next,result.daylistAdded?result.daylistAdded+' Daylist task'+(result.daylistAdded===1?'':'s')+' added to Unsorted':'Figma projects imported');return}
+ await SharedVault.ackPortfolio(rows.map(r=>r.batch).filter(b=>!result.pending.includes(b)));importComplete=!result.pending.length;if(result.portfolioExpected)toast('Portfolio: '+result.portfolioFound+'/'+result.portfolioExpected+' Figma cards accounted for'+(result.portfolioRemoved?' · '+result.portfolioRemoved+' previously removed':''));
  }catch(e){console.warn('Figma import pending',e.message)}finally{importing=false}}
 
 setView(view);
