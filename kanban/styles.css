@@ -203,3 +203,14 @@ details[open]>.year-header svg,details[open]>.group-header svg,details[open]>.we
 .legacy-task-notes{display:grid;gap:5px;font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .task-card-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border-top:1px solid #e4e9e2;padding-top:5px}
 .task-card-actions .danger{margin-left:auto}
+
+
+/* Stretch each top-level column to the height of the tallest one. */
+.todo-board{align-items:stretch;min-height:0}
+.scoped-selection{display:grid;gap:6px;justify-items:start;margin:0 0 3px}
+.scoped-selection .compact-select{display:flex;min-height:26px;padding:4px 7px;gap:5px;font-size:11px;border-radius:6px;background:#fafcf9}
+.compact-select input{width:14px;height:14px}
+.local-bulk{display:flex;align-items:center;width:100%;flex-wrap:wrap;padding:5px;gap:5px;margin:0;background:#e8efe6;border-radius:7px}
+.local-bulk .local-selected-count{font-size:11px;color:var(--muted);margin-left:auto}
+.local-bulk .local-bulk-move{width:100%;max-width:100%;min-height:29px;font-size:11px}
+.local-bulk .btn{font-size:11px;min-height:28px;padding:4px 6px}
