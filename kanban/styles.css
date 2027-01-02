@@ -239,3 +239,6 @@ details[open]>.year-header svg,details[open]>.group-header svg,details[open]>.we
 .task-static-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 0;min-height:32px}
 .task-static-label,.task-static-row .task-blocked-control{font-size:12px;font-weight:600}
 .task-static-row .task-start-select{flex:1 1 48%;width:auto;max-width:58%;text-overflow:ellipsis}
+
+#entryRichNotes{display:grid;gap:7px;min-width:0}
+#entryRichNotes .rich-editor{min-height:100px;height:auto;max-height:none;overflow:visible;overflow-wrap:anywhere;word-break:break-word}
