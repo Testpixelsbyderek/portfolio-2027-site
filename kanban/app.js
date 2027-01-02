@@ -322,7 +322,7 @@ function inlineButton(label,cls='todo-inline-btn'){const b=el('button',cls,label
 function editSubtasks(p,items,checked,message){return change(p.id,x=>({...x,customItems:items,customChecked:checked}),message)}
 function shiftSubtask(p,j,direction){const to=j+direction;if(to<0||to>=p.customItems.length)return;const positions=p.customItems.map((_,i)=>i);[positions[j],positions[to]]=[positions[to],positions[j]];return editSubtasks(p,positions.map(i=>p.customItems[i]),positions.flatMap((old,i)=>p.customChecked.includes(old)?[i]:[]),'Subtask reordered')}
 function renderSubtasks(p){
- const section=el('div','task-subtasks'),items=p.customItems||[],head=el('div','task-subtask-head');if(items.length)head.append(el('span','',checkedCount(p)+' of '+items.length+' subtasks'));section.append(head);
+ const section=el('div','task-subtasks'),items=p.customItems||[];
  for(const [i,item] of items.entries()){
   const row=el('div','subtask-row'),check=el('input');check.type='checkbox';check.checked=p.customChecked.includes(i);check.setAttribute('aria-label','Complete '+item.text);check.onchange=()=>change(p.id,x=>customToggle(x,i,check.checked),'Subtask updated');row.append(check);
   const label=el('span','subtask-label'+(check.checked?' done':''),item.text);row.append(label);
@@ -339,10 +339,10 @@ function safeNoteHtml(raw){
 }
 function noteHtmlFor(p){return p.todoNotesHtml||''}
 function renderRichNotes(p){
- const section=el('div','task-rich-notes'),legacy=projectNotes(p),html=richDrafts.has(p.id)?richDrafts.get(p.id):noteHtmlFor(p);const has=!!html||legacy.length>0;
- if(!has&&!noteEditorOpen.has(p.id)){const btn=inlineButton('+ Notes','todo-inline-btn note-open');btn.onclick=()=>{noteEditorOpen.add(p.id);renderTodo()};section.append(btn);return section}
- const head=el('div','task-subtask-head');head.append(el('span','','Notes'));section.append(head);
- if(legacy.length){const original=el('div','legacy-task-notes');for(const n of legacy)original.append(el('div','',n.text));section.append(original)}
+ const section=el('div','task-rich-notes'),legacy=projectNotes(p),html=richDrafts.has(p.id)?richDrafts.get(p.id):noteHtmlFor(p);const originalTexts=legacy.map(n=>n.text);if(p.description&&!originalTexts.some(t=>t===p.description||t.startsWith(p.description)))originalTexts.unshift(p.description);
+ if(originalTexts.length){const original=el('div','legacy-task-notes task-notes-content');for(const text of originalTexts)original.append(el('div','',text));section.append(original)}
+ const has=!!html;
+ if(!has&&!noteEditorOpen.has(p.id)){const btn=inlineButton('+ Rich notes','todo-inline-btn note-open');btn.onclick=()=>{noteEditorOpen.add(p.id);renderTodo()};section.append(btn);return section}
  const bar=el('div','rich-toolbar'),editor=el('div','rich-editor');editor.contentEditable='true';editor.setAttribute('role','textbox');editor.setAttribute('aria-multiline','true');editor.setAttribute('aria-label','Rich text notes for '+p.name);editor.dataset.placeholder='Write notes…';editor.innerHTML=safeNoteHtml(html);
  const remember=()=>{richDrafts.set(p.id,editor.innerHTML)};editor.oninput=remember;
  const commands=[['S','fontSize','2','Small text'],['M','fontSize','3','Medium text'],['L','fontSize','5','Large text'],['B','bold',null,'Bold'],['I','italic',null,'Italic'],['U','underline',null,'Underline'],['•','insertUnorderedList',null,'Bulleted list'],['1.','insertOrderedList',null,'Numbered list'],['Link','createLink',null,'Insert link']];
@@ -351,26 +351,38 @@ function renderRichNotes(p){
  const save=inlineButton('Save notes','btn rich-save');save.onclick=async()=>{const clean=safeNoteHtml(editor.innerHTML);if(clean.length>60000){toast('Notes are too long.');return}if(await change(p.id,x=>({...x,todoNotesHtml:clean}),'Notes saved')){richDrafts.delete(p.id);renderTodo()}};
  section.append(bar,editor,save);return section
 }
+function taskSection(p,key,label,detail,body){
+ const section=expandDetails('task-section:'+p.id+':'+key,false,'task-section');const summary=el('summary','task-section-summary');summary.append(el('span','task-section-label',label));if(detail)summary.append(el('span','task-section-detail',detail));summary.append(icon('chevron'));section.append(summary,body);return section
+}
+function renderTaskStart(p){const body=el('div','task-section-body'),select=el('select','task-start-select');select.setAttribute('aria-label','Projected Start for '+p.name);todoOptions(select,'destination');select.value=slotFor(p);select.onchange=()=>{if(select.value!==slotFor(p))moveTodo([p.id],select.value)};select.onpointerdown=e=>e.stopPropagation();select.ondragstart=e=>{e.preventDefault();e.stopPropagation()};body.append(select);return body}
+function renderTaskBlocked(p){const body=el('div','task-section-body'),label=el('label','task-blocked-control'),check=el('input');check.type='checkbox';check.checked=held(p);check.setAttribute('aria-label','On hold or blocked');check.onchange=()=>change(p.id,x=>({...x,blocked:check.checked}),check.checked?'Task on hold':'Task unblocked');label.append(check,document.createTextNode('On hold / blocked'));body.append(label);return body}
 function todoCard(p){
  const selecting=todoSelectionSlot===slotFor(p),note=isNoteCard(p),card=el('article','project todo-card'+(held(p)?' on-hold':'')+(todoComplete(p)?' todo-complete':'')+(todoSelected.has(p.id)?' todo-card-selected':''));card.dataset.project=p.id;card.draggable=!selecting&&!matchMedia('(hover: none) and (pointer: coarse)').matches;
  const expanded=getExpanded('task:'+p.id,false);
  const toggle=()=>{setExpanded('task:'+p.id,!expanded);renderTodo()};
- card.onclick=e=>{if(e.target.closest('button,select,a,input,label,textarea,[contenteditable],form,.task-subtasks,.task-rich-notes,.task-card-actions')||dragging||Date.now()<suppressClickUntil)return;if(selecting)toggleTodoSelect(p.id,!todoSelected.has(p.id));else toggle()};
+ card.onclick=e=>{if(e.target.closest('button,select,a,input,label,textarea,[contenteditable],form,.task-section,.task-subtasks,.task-rich-notes,.task-card-actions')||dragging||Date.now()<suppressClickUntil)return;if(selecting)toggleTodoSelect(p.id,!todoSelected.has(p.id));else toggle()};
  card.ondragstart=e=>{if(selecting||e.target.closest('select,input,button,[contenteditable],form')){e.preventDefault();return}dragging=p.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',p.id);card.classList.add('dragging')};
  card.ondragend=()=>{suppressClickUntil=Date.now()+250;dragging=null;document.querySelectorAll('.dragover,.dragging,.drop-before,.drop-after').forEach(n=>n.classList.remove('dragover','dragging','drop-before','drop-after'))};
  card.ondragover=e=>{if(!dragging||dragging===p.id)return;e.preventDefault();e.stopPropagation();const after=e.clientY>card.getBoundingClientRect().top+card.getBoundingClientRect().height/2;card.classList.toggle('drop-before',!after);card.classList.toggle('drop-after',after)};
  card.ondragleave=()=>card.classList.remove('drop-before','drop-after');
  card.ondrop=e=>{if(!dragging||dragging===p.id)return;e.preventDefault();e.stopPropagation();const after=e.clientY>card.getBoundingClientRect().top+card.getBoundingClientRect().height/2,id=dragging;dragging=null;card.classList.remove('drop-before','drop-after');suppressClickUntil=Date.now()+250;moveTodo([id],slotFor(p),p.id,after)};
  const titleRow=el('div','todo-card-title');
- if(selecting)titleRow.append(checkControl(p));else if(!note){const done=el('input','parent-check');done.type='checkbox';done.checked=todoComplete(p);done.setAttribute('aria-label','Complete '+p.name);done.onchange=()=>change(p.id,x=>setTodoComplete(x,done.checked),done.checked?'Task completed':'Task reopened');titleRow.append(done)}
+ if(selecting)titleRow.append(checkControl(p));
  const title=el('button','open-project',note?'Note':p.name);title.type='button';title.setAttribute('aria-expanded',String(expanded));title.onclick=()=>selecting?toggleTodoSelect(p.id,!todoSelected.has(p.id)):toggle();titleRow.append(title);
  if(!selecting){const arrow=inlineButton(expanded?'−':'+','task-expand');arrow.setAttribute('aria-label',(expanded?'Collapse ':'Expand ')+p.name);arrow.setAttribute('aria-expanded',String(expanded));arrow.onclick=toggle;titleRow.append(arrow)}
  card.append(titleRow);
- if(note)card.append(el('div','project-desc',projectNotes(p).map(n=>n.text).join('\n\n')));else{if(p.description)card.append(el('div','project-desc',p.description));if(taskTotal(p)){const progress=el('div','progress'),bar=el('span');bar.style.width=(checkedCount(p)/taskTotal(p)*100)+'%';progress.append(bar);card.append(progress)}}
- const meta=el('div','card-meta'),status=el('span','',note?'Note':todoComplete(p)?'Complete':taskTotal(p)?checkedCount(p)+'/'+taskTotal(p)+' subtasks':'');if(status.textContent)meta.append(status);if(held(p))meta.append(el('span','hold-tag','On hold'));
- if(!selecting){const select=el('select','mini-move');select.setAttribute('aria-label','Move '+p.name);todoOptions(select,'move',slotFor(p));select.value='';select.onchange=()=>{const slot=select.value;select.value='';if(slot)moveTodo([p.id],slot)};select.onpointerdown=e=>e.stopPropagation();select.ondragstart=e=>{e.preventDefault();e.stopPropagation()};meta.append(select)}
- if(meta.children.length)card.append(meta);
- if(expanded&&!selecting){if(!note)card.append(renderSubtasks(p),renderRichNotes(p));const actions=el('div','task-card-actions');const edit=inlineButton('Edit'),dup=inlineButton('Duplicate'),del=inlineButton('Delete','todo-inline-btn danger');edit.onclick=()=>note?openStandaloneNote(p):openEntry(p);dup.onclick=()=>duplicateTodo(p);del.onclick=()=>deleteTodo([p.id]);actions.append(edit,dup,del);card.append(actions)}
+
+ if(!expanded&&!selecting&&!note&&taskTotal(p)){const progress=el('div','progress'),bar=el('span');bar.style.width=(checkedCount(p)/taskTotal(p)*100)+'%';progress.append(bar);const meta=el('div','card-meta');meta.append(el('span','',checkedCount(p)+'/'+taskTotal(p)+' subtasks'));if(held(p))meta.append(el('span','hold-tag','On hold'));card.append(progress,meta)}
+ if(expanded&&!selecting){
+  if(!note){
+   card.append(taskSection(p,'subtasks','Subtasks',taskTotal(p)?checkedCount(p)+'/'+taskTotal(p):'',renderSubtasks(p)));
+   card.append(taskSection(p,'blocked','On hold / blocked',held(p)?'On hold':'',renderTaskBlocked(p)));
+   card.append(taskSection(p,'start','Projected Start',slotLabel(slotFor(p)),renderTaskStart(p)));
+   card.append(taskSection(p,'notes','Notes','',renderRichNotes(p)));
+  }else{const body=el('div','task-notes-content');for(const n of projectNotes(p))body.append(el('div','',n.text));card.append(taskSection(p,'notes','Notes','',body),taskSection(p,'start','Projected Start',slotLabel(slotFor(p)),renderTaskStart(p)))}
+  const actions=el('div','task-card-actions');const edit=inlineButton('Edit'),dup=inlineButton('Duplicate'),del=inlineButton('Delete','todo-inline-btn danger');edit.onclick=()=>note?openStandaloneNote(p):openEntry(p);dup.onclick=()=>duplicateTodo(p);del.onclick=()=>deleteTodo([p.id]);if(!note){const complete=inlineButton(todoComplete(p)?'Reopen':'Complete');complete.onclick=()=>change(p.id,x=>setTodoComplete(x,!todoComplete(x)),todoComplete(p)?'Task reopened':'Task completed');actions.append(complete)}actions.append(edit,dup,del);card.append(actions)
+ }
+
  return card
 }
 function todoDrop(zone,slot,group=null){

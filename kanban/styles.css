@@ -214,3 +214,20 @@ details[open]>.year-header svg,details[open]>.group-header svg,details[open]>.we
 .local-bulk .local-selected-count{font-size:11px;color:var(--muted);margin-left:auto}
 .local-bulk .local-bulk-move{width:100%;max-width:100%;min-height:29px;font-size:11px}
 .local-bulk .btn{font-size:11px;min-height:28px;padding:4px 6px}
+
+/* Compact task cards; fields open independently and notes never clamp. */
+.todo-card .task-section{border-top:1px solid #e4e9e2;min-width:0}
+.task-section-summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;padding:8px 0 4px;min-height:28px;font-size:12px;font-weight:600}
+.task-section-summary::-webkit-details-marker{display:none}
+.task-section-label{flex:1;min-width:0}
+.task-section-detail{font-size:11px;font-weight:500;color:var(--muted);text-align:right;overflow-wrap:anywhere;max-width:58%}
+.task-section-summary svg{width:13px;height:13px;flex:none;color:var(--muted);transition:transform .15s}
+.task-section[open]>.task-section-summary svg{transform:rotate(180deg)}
+.task-section .task-subtasks,.task-section .task-rich-notes{border:0;padding-top:6px}
+.task-section-body{padding:5px 0 3px;min-width:0}
+.task-start-select{width:100%;min-width:0;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-size:12px}
+.task-blocked-control{display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer}
+.task-blocked-control input{accent-color:var(--green)}
+.task-notes-content,.todo-card .legacy-task-notes,.todo-card .rich-editor{display:block;max-height:none;height:auto;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;-webkit-line-clamp:unset;text-overflow:clip}
+.task-notes-content>div+div{margin-top:8px}
+.scoped-selection .compact-select{background:transparent;border:0;box-shadow:none;padding:3px 0}
