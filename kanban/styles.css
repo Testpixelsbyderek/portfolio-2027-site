@@ -306,3 +306,9 @@ details[open]>.year-header svg,details[open]>.group-header svg,details[open]>.we
 /* Let long Notes keep their formatting controls in the current scroll viewport. */
 .todo-board .calendar-month:has(.rich-toolbar){overflow:visible}
 .todo-board .rich-toolbar,#entryRichNotes .rich-toolbar{position:sticky;top:0;z-index:5;background:#fff;padding:4px 0;align-self:start;box-shadow:0 1px 0 #e4e9e2}
+
+/* Match the current-week disclosure icon to month/year headers. */
+.board.todo-board>.todo-quick[data-slot="this-week"] .todo-collapse{width:25px;height:25px;flex:none;margin-left:-11px;padding:0;border:0;border-radius:0;background:transparent;place-items:center end;cursor:pointer}
+.board.todo-board>.todo-quick[data-slot="this-week"] .todo-collapse svg{width:14px;height:14px}
+.board.todo-board>.todo-quick[data-slot="this-week"] .col-head{gap:8px}
+.board.todo-board>.todo-quick[data-slot="this-week"] .col-count{padding:0}
