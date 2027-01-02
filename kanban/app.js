@@ -354,8 +354,8 @@ function renderRichNotes(p){
 function taskSection(p,key,label,detail,body){
  const section=expandDetails('task-section:'+p.id+':'+key,false,'task-section');const summary=el('summary','task-section-summary');summary.append(el('span','task-section-label',label));if(detail)summary.append(el('span','task-section-detail',detail));summary.append(icon('chevron'));section.append(summary,body);return section
 }
-function renderTaskStart(p){const body=el('div','task-section-body'),select=el('select','task-start-select');select.setAttribute('aria-label','Projected Start for '+p.name);todoOptions(select,'destination');select.value=slotFor(p);select.onchange=()=>{if(select.value!==slotFor(p))moveTodo([p.id],select.value)};select.onpointerdown=e=>e.stopPropagation();select.ondragstart=e=>{e.preventDefault();e.stopPropagation()};body.append(select);return body}
-function renderTaskBlocked(p){const body=el('div','task-section-body'),label=el('label','task-blocked-control'),check=el('input');check.type='checkbox';check.checked=held(p);check.setAttribute('aria-label','On hold or blocked');check.onchange=()=>change(p.id,x=>({...x,blocked:check.checked}),check.checked?'Task on hold':'Task unblocked');label.append(check,document.createTextNode('On hold / blocked'));body.append(label);return body}
+function renderTaskStart(p){const body=el('label','task-section task-static-row'),select=el('select','task-start-select');body.append(el('span','task-static-label','Projected Start'));select.setAttribute('aria-label','Projected Start for '+p.name);todoOptions(select,'destination');select.value=slotFor(p);select.onchange=()=>{if(select.value!==slotFor(p))moveTodo([p.id],select.value)};select.onpointerdown=e=>e.stopPropagation();select.ondragstart=e=>{e.preventDefault();e.stopPropagation()};body.append(select);return body}
+function renderTaskBlocked(p){const body=el('div','task-section task-static-row'),label=el('label','task-blocked-control'),check=el('input');check.type='checkbox';check.checked=held(p);check.setAttribute('aria-label','On hold or blocked');check.onchange=()=>change(p.id,x=>({...x,blocked:check.checked}),check.checked?'Task on hold':'Task unblocked');label.append(check,document.createTextNode('On hold / blocked'));body.append(label);return body}
 function todoCard(p){
  const selecting=todoSelectionSlot===slotFor(p),note=isNoteCard(p),card=el('article','project todo-card'+(held(p)?' on-hold':'')+(todoComplete(p)?' todo-complete':'')+(todoSelected.has(p.id)?' todo-card-selected':''));card.dataset.project=p.id;card.draggable=!selecting&&!matchMedia('(hover: none) and (pointer: coarse)').matches;
  const expanded=getExpanded('task:'+p.id,false);
@@ -376,10 +376,10 @@ function todoCard(p){
  if(expanded&&!selecting){
   if(!note){
    card.append(taskSection(p,'subtasks','Subtasks',taskTotal(p)?checkedCount(p)+'/'+taskTotal(p):'',renderSubtasks(p)));
-   card.append(taskSection(p,'blocked','On hold / blocked',held(p)?'On hold':'',renderTaskBlocked(p)));
-   card.append(taskSection(p,'start','Projected Start',slotLabel(slotFor(p)),renderTaskStart(p)));
+   card.append(renderTaskBlocked(p));
+   card.append(renderTaskStart(p));
    card.append(taskSection(p,'notes','Notes','',renderRichNotes(p)));
-  }else{const body=el('div','task-notes-content');for(const n of projectNotes(p))body.append(el('div','',n.text));card.append(taskSection(p,'notes','Notes','',body),taskSection(p,'start','Projected Start',slotLabel(slotFor(p)),renderTaskStart(p)))}
+  }else{const body=el('div','task-notes-content');for(const n of projectNotes(p))body.append(el('div','',n.text));card.append(renderTaskStart(p),taskSection(p,'notes','Notes','',body))}
   const actions=el('div','task-card-actions');const edit=inlineButton('Edit'),dup=inlineButton('Duplicate'),del=inlineButton('Delete','todo-inline-btn danger');edit.onclick=()=>note?openStandaloneNote(p):openEntry(p);dup.onclick=()=>duplicateTodo(p);del.onclick=()=>deleteTodo([p.id]);if(!note){const complete=inlineButton(todoComplete(p)?'Reopen':'Complete');complete.onclick=()=>change(p.id,x=>setTodoComplete(x,!todoComplete(x)),todoComplete(p)?'Task reopened':'Task completed');actions.append(complete)}actions.append(edit,dup,del);card.append(actions)
  }
 
