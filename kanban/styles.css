@@ -231,3 +231,6 @@ details[open]>.year-header svg,details[open]>.group-header svg,details[open]>.we
 .task-notes-content,.todo-card .legacy-task-notes,.todo-card .rich-editor{display:block;max-height:none;height:auto;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;-webkit-line-clamp:unset;text-overflow:clip}
 .task-notes-content>div+div{margin-top:8px}
 .scoped-selection .compact-select{background:transparent;border:0;box-shadow:none;padding:3px 0}
+
+/* Keep the current viewport stable as To Do List cards relocate or resize. */
+.board.todo-board{scroll-snap-type:none;overflow-anchor:none}
