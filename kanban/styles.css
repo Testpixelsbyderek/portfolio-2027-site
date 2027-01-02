@@ -94,3 +94,9 @@
 .jump-control::before{content:"Jump to stage";visibility:hidden;white-space:nowrap;padding:0 34px 0 12px;border:1px solid transparent;height:40px;box-sizing:border-box}
 .toolbar .jump-control #jump{position:absolute;inset:0;width:100%;min-width:0;max-width:100%;flex:none}
 @media(max-width:720px){.jump-control{font-size:16px}}
+
+
+/* Keep all six to-do stages visible even when the board starts empty. */
+.todo-board .column{flex:1 0 245px}
+.todo-board .card-meta{flex-wrap:wrap}
+@media(max-width:600px){.workspace-strip{flex-wrap:wrap}.workspace-tabs{gap:16px;max-width:100%;overflow-x:auto}.workspace-tabs button{font-size:17px}.workspace-strip .sync-note{margin-left:0}}
