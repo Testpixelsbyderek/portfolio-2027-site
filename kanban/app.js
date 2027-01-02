@@ -94,7 +94,8 @@ function validSlot(slot){if(typeof slot!=='string')return false;if(quickSlots.in
 function slotYear(slot){const m=slot.match(/(?:year:|month:)?(\d{4})/);return m?Number(m[1]):null}
 function slotMonth(slot){const m=slot.match(/(?:month:)?(\d{4})-(\d{2})/);return m?m[1]+'-'+m[2]:null}
 const yearLabel=year=>year===planningClock().year?'This Year':String(year);
-function slotLabel(slot){if(quickNames[slot])return quickNames[slot];if(slot.startsWith('year:'))return yearLabel(slotYear(slot));const month=slotMonth(slot);if(!month)return 'Unsorted';const text=yearLabel(slotYear(slot))+' · '+planMonths[Number(month.slice(-2))-1];return slot.startsWith('month:')?text:text+' · Week '+slot.slice(-1)}
+const currentMonthLabel=(clock=planningClock())=>planMonths[clock.month-1]+' To Do';
+function slotLabel(slot){if(quickNames[slot])return quickNames[slot];if(slot.startsWith('year:'))return yearLabel(slotYear(slot));const month=slotMonth(slot);if(!month)return 'Unsorted';const text=month===slotMonth(planningClock().monthSlot)?currentMonthLabel():yearLabel(slotYear(slot))+' · '+planMonths[Number(month.slice(-2))-1];return slot.startsWith('month:')?text:text+' · Week '+slot.slice(-1)}
 function slotFor(p){if(validSlot(p.todoSlot))return p.todoSlot;if(isNoteCard(p)||stageOf(p)===UNSORTED||stageOf(p)===BACKLOG||stageOf(p)===DONE)return 'unsorted';return p.stage===0?'today':'this-week'}
 function assignTodoSlot(p,slot){if(!validSlot(slot))return p;if(isNoteCard(p))return {...p,todoSlot:slot};const complete=stageOf(p)===DONE;const n=slot==='unsorted'?UNSORTED:slot==='today'?0:1;return {...assignStage(p,complete?DONE:n),todoSlot:slot}}
 function readTodoUI(){try{const v=JSON.parse(localStorage.getItem('kanban-todo-ui-v1')||'{}');return v&&typeof v==='object'?v:{}}catch{return {}}}
@@ -105,7 +106,7 @@ function setExpanded(key,value){expandedUI.set(key,!!value);saveTodoUI()}
 function getExpanded(key,fallback=false){return expandedUI.has(key)?expandedUI.get(key):fallback}
 function yearsFor(entries){const current=planningClock().year,y=new Set([...basePlanYears,...extraYears,...[current,current+1].filter(validYear)]);for(const p of entries||[])if(isTodo(p)&&!isTemplate(p)&&!p.todoDismissed){const year=slotYear(slotFor(p));if(validYear(year))y.add(year)}return [...y].sort((a,b)=>a-b)}
 function planningYears(){return yearsFor(state?.entries)}
-function revealSlot(slot){if(!quickSlots.includes(slot)){const y=slotYear(slot),m=slotMonth(slot);setExpanded('year:'+y,true);if(m)setExpanded('month:'+m,true);if(slot.includes('-w'))setExpanded('week:'+slot,true)}}
+function revealSlot(slot){if(!quickSlots.includes(slot)){const y=slotYear(slot),m=slotMonth(slot);if(m!==slotMonth(planningClock().monthSlot))setExpanded('year:'+y,true);if(m)setExpanded('month:'+m,true);if(slot.includes('-w'))setExpanded('week:'+slot,true)}}
 let todoSelectionSlot=null,todoSelected=new Set(),todoVisible=[],unsortedOpen=false,wasTodayEmpty=false,todayPhrase='';
 const richDrafts=new Map(),subtaskDrafts=new Map(),editSubDrafts=new Map(),noteEditorOpen=new Set();
 const todayPhrases=['So empty. Fucking killed it.','Nothing left to do. Go be a legend.','Look at you, productive as hell.','Zero tasks. Maximum main-character energy.','Today called. You crushed it.','Clean slate, baby.','Damn. You got shit done.','Nothing to see here. Go enjoy your day.'];
@@ -147,7 +148,7 @@ function updateStatus(){const s=SharedVault.status();$('saveStatus').textContent
 async function commit(entries,message){if(busy||!state||!validEntries(entries))return false;busy=true;const previous=state;const next={entries:entries.map(upgradeWorkflow),revision:crypto.randomUUID(),history:[{date:new Date().toISOString(),entries:clone(previous.entries)},...previous.history].slice(0,20)};try{const ok=await SharedVault.save(next,previous);if(ok&&message)toast(message);return ok}finally{busy=false}}
 async function change(id,fn,message){if(!state||busy)return false;const p=state.entries.find(t=>t.id===id);if(!p)return false;const next=fn(upgradeWorkflow(clone(p)));if(!validProject(next))return false;const moved=stageOf(next)!==stageOf(p);return commit(state.entries.map(t=>t.id===id?next:t),isTodo(next)?message:moved?'Moved to '+nameFor(next,stageOf(next)):message)}
 function move(id,n){if(!Number.isInteger(n)||n<UNSORTED||n>DONE)return;return change(id,p=>isNoteCard(p)||n===UNSORTED&&!isTodo(p)||isTodo(p)&&!todoStages.includes(n)||isPortfolio(p)&&!portfolioStages.includes(n)?p:assignStage(p,n),null)}
-function scrollToStage(n){if(view==='todo'){if(validSlot(n)){revealSlot(n);for(const key of ['year:'+slotYear(n),'month:'+slotMonth(n),'week:'+n]){const section=[...$('board').querySelectorAll('details[data-expand-key]')].find(d=>d.dataset.expandKey===key);if(section)section.open=true}}const c=[...$('board').querySelectorAll('[data-slot]')].find(x=>x.dataset.slot===n);if(c)c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});return}const c=$('board').querySelector('[data-stage="'+n+'"]');if(c)c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})}
+function scrollToStage(n){if(view==='todo'){if(validSlot(n)){revealSlot(n);for(const key of [...(slotMonth(n)===slotMonth(planningClock().monthSlot)?[]:['year:'+slotYear(n)]),'month:'+slotMonth(n),'week:'+n]){const section=[...$('board').querySelectorAll('details[data-expand-key]')].find(d=>d.dataset.expandKey===key);if(section)section.open=true}}const c=[...$('board').querySelectorAll('[data-slot]')].find(x=>x.dataset.slot===n);if(c)c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});return}const c=$('board').querySelector('[data-stage="'+n+'"]');if(c)c.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})}
 const completedOpen={todo:false,empower:false,portfolio:false};
 const openEmpty={todo:new Set(),empower:new Set(),portfolio:new Set()};
 function render(){if(!state)return;if(view==='todo'){renderTodo();return}const projects=state.entries.map(upgradeWorkflow).filter(p=>workspaceOf(p)===view),filter=$('filter').value,query=$('search').value.trim().toLowerCase(),visible=projects.filter(p=>(filter==='all'||filter==='active'&&stageOf(p)!==DONE||filter==='complete'&&stageOf(p)===DONE||filter==='sample'&&p.sample)&&(!query||(p.name+' '+p.description+(isNoteCard(p)?' '+projectNotes(p).map(n=>n.text).join(' '):'')).toLowerCase().includes(query)));
@@ -299,7 +300,9 @@ function todoOptions(select,mode='destination',current=null){
  select.replaceChildren();const add=(parent,value,label)=>{const opt=el('option','',label);opt.value=value;opt.disabled=value===current;parent.append(opt)};
  if(mode==='move'||mode==='jump')add(select,'',mode==='jump'?'Jump to column':'Move…');
  for(const slot of quickSlots)add(select,slot,quickNames[slot]);
- for(const year of planningYears()){if(mode==='jump'){add(select,yearSlot(year),yearLabel(year));continue}const group=el('optgroup');group.label=yearLabel(year);add(group,yearSlot(year),'Any time this year');for(const [i,month] of planMonths.entries()){add(group,monthSlot(year,i+1),month+' · Any time');for(let w=1;w<=4;w++)add(group,weekSlot(year,i+1,w),month+' · Week '+w)}select.append(group)}
+ const clock=planningClock();add(select,clock.monthSlot,currentMonthLabel(clock));
+ if(mode!=='jump'){const currentWeeks=el('optgroup');currentWeeks.label=currentMonthLabel(clock);for(let w=1;w<=4;w++)add(currentWeeks,weekSlot(clock.year,clock.month,w),'Week '+w);select.append(currentWeeks)}
+ for(const year of planningYears()){if(mode==='jump'){add(select,yearSlot(year),yearLabel(year));continue}const group=el('optgroup');group.label=yearLabel(year);add(group,yearSlot(year),'Any time this year');for(const [i,month] of planMonths.entries()){if(monthSlot(year,i+1)===clock.monthSlot)continue;add(group,monthSlot(year,i+1),month+' · Any time');for(let w=1;w<=4;w++)add(group,weekSlot(year,i+1,w),month+' · Week '+w)}select.append(group)}
 }
 function todoComplete(p){return !isNoteCard(p)&&stageOf(p)===DONE}
 function todoRank(p,i=0){return Number.isSafeInteger(p.todoOrder)?p.todoOrder:100000+i}
@@ -449,6 +452,12 @@ function taskContainer(slot,items,label='Add task'){
  const list=el('div','cards'),groups=new Set();for(const p of thisWeekPresentation(items,slot)){const key=liveGroupKey(p);if(!key){list.append(todoCard(p));continue}if(!groups.has(key)){groups.add(key);list.append(renderLiveGroup(items.filter(q=>liveGroupKey(q)===key),key,slot))}}
  area.append(list);if(label!==null)area.append(todoAdd(slot,label));if(slot==='this-week'||/^\d{4}-\d{2}-w[1-4]$/.test(slot))area.append(applyTemplateButton('weekly',slot));if(slot.startsWith('month:')){area.append(applyTemplateButton('monthly',slot));const month=Number(slot.slice(-2));if((month-1)%3===0)area.append(applyTemplateButton('quarterly',slot))}return area
 }
+function renderCalendarMonth(year,month,bySlot,promoted=false){
+ const mslot=monthSlot(year,month),weeks=[1,2,3,4].map(w=>weekSlot(year,month,w)),monthItems=bySlot(mslot),count=monthItems.length+weeks.reduce((n,x)=>n+bySlot(x).length,0);
+ const label=planMonths[month-1]+(promoted?' To Do':''),m=expandDetails(mslot,promoted||count>0,promoted?'year-details current-month-details':'calendar-month'),summary=expandableHeader(label,count,promoted?'year-header':'month-header');summary.ondragenter=()=>{if(dragging){m.open=true;setExpanded(mslot,true)}};todoDrop(summary,mslot);m.append(summary,taskContainer(mslot,monthItems,'Add month task'));
+ for(const [w,week] of weeks.entries()){const items=bySlot(week),d=expandDetails('week:'+week,items.length>0,'calendar-week'),summary=expandableHeader('Week '+(w+1),items.length,'week-head');summary.ondragenter=()=>{if(dragging){d.open=true;setExpanded('week:'+week,true)}};todoDrop(summary,week);d.append(summary,taskContainer(week,items));m.append(d)}
+ return m
+}
 function renderTodo(){
  if(!state||view!=='todo')return;
  const filter=$('filter').value,query=$('search').value.trim().toLowerCase();
@@ -465,16 +474,12 @@ function renderTodo(){
   if(!collapsed){if(!items.length&&slot==='today'){if(!wasTodayEmpty||!todayPhrase){const choices=todayPhrases.filter(x=>x!==todayPhrase);todayPhrase=choices[Math.floor(Math.random()*choices.length)]}wasTodayEmpty=true;const empty=el('div','today-empty');empty.append(el('span','today-empty-mark','✦'),el('strong','',query||filter==='complete'?'No matching tasks':todayPhrase));col.append(empty)}else if(slot==='today')wasTodayEmpty=false;col.append(taskContainer(slot,items))}
   board.append(col)
  }
+ const clock=planningClock(),monthCol=el('section','column todo-year current-month-column');monthCol.dataset.slot=clock.monthSlot;monthCol.setAttribute('aria-label',currentMonthLabel(clock));monthCol.append(renderCalendarMonth(clock.year,clock.month,bySlot,true));todoDrop(monthCol,clock.monthSlot);board.append(monthCol);
  for(const year of planningYears()){
-  const slot=yearSlot(year),direct=bySlot(slot),count=yearSlots(year).reduce((n,x)=>n+bySlot(x).length,0),col=el('section','column todo-year');col.dataset.slot=slot;col.setAttribute('aria-label',yearLabel(year));const detail=expandDetails(slot,year===planningClock().year,'year-details');
+  const slot=yearSlot(year),direct=bySlot(slot),count=yearSlots(year).filter(x=>slotMonth(x)!==slotMonth(clock.monthSlot)).reduce((n,x)=>n+bySlot(x).length,0),col=el('section','column todo-year');col.dataset.slot=slot;col.setAttribute('aria-label',yearLabel(year));const detail=expandDetails(slot,year===clock.year,'year-details');
   const yearHeader=expandableHeader(yearLabel(year),count,'year-header');yearHeader.ondragenter=()=>{if(dragging){detail.open=true;setExpanded(slot,true)}};todoDrop(yearHeader,slot);detail.append(yearHeader,applyTemplateButton('yearly',slot));if(direct.length)detail.append(taskContainer(slot,direct,null));
   const months=el('div','calendar-months');
-  for(const [i,month] of planMonths.entries()){
-   const mslot=monthSlot(year,i+1),weeks=[1,2,3,4].map(w=>weekSlot(year,i+1,w)),monthItems=bySlot(mslot),count=monthItems.length+weeks.reduce((n,x)=>n+bySlot(x).length,0);
-   const m=expandDetails(mslot,count>0,'calendar-month'),summary=expandableHeader(month,count,'month-header');summary.ondragenter=()=>{if(dragging){m.open=true;setExpanded(mslot,true)}};todoDrop(summary,mslot);m.append(summary,taskContainer(mslot,monthItems,'Add month task'));
-   for(const [w,week] of weeks.entries()){const items=bySlot(week),d=expandDetails('week:'+week,items.length>0,'calendar-week'),summary=expandableHeader('Week '+(w+1),items.length,'week-head');summary.ondragenter=()=>{if(dragging){d.open=true;setExpanded('week:'+week,true)}};todoDrop(summary,week);d.append(summary,taskContainer(week,items));m.append(d)}
-   months.append(m)
-  }
+  for(const [i] of planMonths.entries()){if(monthSlot(year,i+1)===clock.monthSlot)continue;months.append(renderCalendarMonth(year,i+1,bySlot))}
   detail.append(months);col.append(detail);todoDrop(col,slot);board.append(col)
  }
  board.append(renderTemplateManager());
@@ -514,7 +519,7 @@ function originCadence(p){const o=p.todoOrigin;if(!o)return null;if(templateCade
 function originMaster(p){return state?.entries.find(t=>isTemplate(t)&&t.id===p.todoOrigin?.templateId)}
 function originMonth(p){if(Number.isInteger(p.todoOrigin?.month))return p.todoOrigin.month;const t=originMaster(p);if(t)return t.todoTemplate.month;if(originCadence(p)==='yearly')return Number(slotMonth(slotFor(p))?.slice(-2)||0);return 0}
 function calendarDisplaySlotFor(p){const slot=slotFor(p),o=p.todoOrigin;if(!o||o.detached||originCadence(p)!=='yearly')return slot;const month=originMonth(p),week=o.week??originMaster(p)?.todoTemplate.week;if(month&&week&&slot===weekSlot(Number(o.period),month,week))return monthSlot(Number(o.period),month);return slot}
-function displaySlotFor(p,clock=planningClock()){const slot=calendarDisplaySlotFor(p),o=p.todoOrigin,c=originCadence(p);if(!isTodo(p)||isTemplate(p)||p.todoDismissed||o?.detached||p.todoFocusSuppressed===clock.sunday)return slot;if(c==='weekly'&&o){const isCurrent=o.period===clock.sunday||o.period===clock.weekSlot;if(isCurrent&&slot!=='today'&&slot!=='unsorted')return 'this-week';if(!isCurrent&&slot==='this-week')return /^\d{4}-\d{2}-\d{2}$/.test(o.period)?sundayCalendarSlot(o.period,clock):validSlot(o.period)?o.period:slot;return slot}if(slot===clock.weekSlot)return 'this-week';if(slot===clock.monthSlot&&['monthly','quarterly','yearly'].includes(c))return 'this-week';return slot}
+function displaySlotFor(p,clock=planningClock()){const slot=calendarDisplaySlotFor(p),o=p.todoOrigin,c=originCadence(p);if(!isTodo(p)||isTemplate(p)||p.todoDismissed||o?.detached||p.todoFocusSuppressed===clock.sunday)return slot;if(c==='weekly'&&o){const isCurrent=o.period===clock.sunday||o.period===clock.weekSlot;if(isCurrent&&slot!=='today'&&slot!=='unsorted')return 'this-week';if(!isCurrent&&slot==='this-week')return /^\d{4}-\d{2}-\d{2}$/.test(o.period)?sundayCalendarSlot(o.period,clock):validSlot(o.period)?o.period:slot;return slot}if(slot===clock.weekSlot)return 'this-week';return slot}
 function displayRanked(entries,slot){return entries.map((p,i)=>({p,i})).filter(x=>isTodo(x.p)&&!isTemplate(x.p)&&!x.p.todoDismissed&&displaySlotFor(x.p)===slot).sort((a,b)=>todoRank(a.p,a.i)-todoRank(b.p,b.i)||a.i-b.i).map(x=>x.p)}
 function liveGroupKey(p){const o=p.todoOrigin,c=originCadence(p);if(!o||!c)return null;const slot=displaySlotFor(p);if(c==='weekly'&&slot==='this-week')return null;return [c,o.period,c==='yearly'?originMonth(p):0,slot].join('|')}
 const weekdayLabels=[['sunday','sun'],['monday','mon'],['tuesday','tue','tues'],['wednesday','wed'],['thursday','thu','thur','thurs'],['friday','fri'],['saturday','sat']];
