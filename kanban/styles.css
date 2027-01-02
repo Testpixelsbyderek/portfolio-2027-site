@@ -100,3 +100,50 @@
 .todo-board .column{flex:1 0 245px}
 .todo-board .card-meta{flex-wrap:wrap}
 @media(max-width:600px){.workspace-strip{flex-wrap:wrap}.workspace-tabs{gap:16px;max-width:100%;overflow-x:auto}.workspace-tabs button{font-size:17px}.workspace-strip .sync-note{margin-left:0}}
+
+
+/* Calendar-based To do list. Preserve the legacy workspace board styles. */
+.todo-board{align-items:stretch;gap:12px}
+.todo-board .column{flex:0 0 272px;width:272px}
+.todo-board .today-column{background:#edf2eb;border-color:#d3e1d3}
+.todo-board .todo-year{flex-basis:300px;width:300px}
+.todo-board .col-head{align-items:center;min-height:44px;padding:4px 2px 13px;gap:8px}
+.todo-board .col-title{font-size:15px;margin:0}
+.todo-board .todo-unsorted-collapsed{flex:0 0 49px;width:49px;padding:8px 4px;min-height:190px}
+.todo-unsorted-collapsed .col-head{flex-direction:column;align-items:center;gap:14px}
+.todo-unsorted-collapsed .col-title{writing-mode:vertical-rl;white-space:nowrap;margin:8px 0}
+.todo-unsorted-collapsed .todo-collapse{order:-1}
+.todo-collapse{display:grid;place-items:center;width:25px;height:25px;color:var(--muted);border:1px solid var(--line);border-radius:6px;background:#fff}
+.todo-collapse svg{width:13px;height:13px}
+.todo-board .calendar-months{display:grid;gap:5px}
+.calendar-month{border:1px solid #dfe4dd;background:#f9faf8;border-radius:9px;overflow:hidden}
+.calendar-month[open]{background:#f6f8f5}
+.month-header{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 11px;font-size:13px;font-weight:600}
+.month-header::-webkit-details-marker{display:none}
+.month-header>span:first-child{flex:1}
+.month-header svg{width:14px;height:14px;transition:transform .15s;color:var(--muted)}
+.calendar-month[open] .month-header svg{transform:rotate(180deg)}
+.month-count{font-size:11px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.calendar-week{padding:8px;margin:0 5px 6px;border-radius:7px;border:1px solid #e3e7e0;background:#edf1ec;min-height:55px}
+.calendar-week.dragover{background:#dfebe0;border-color:#86ac94}
+.week-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 5px;padding:0 1px}
+.week-head h3{font-size:12px;font-weight:600;margin:0}
+.calendar-week .add-col{font-size:11px;padding:7px 6px;margin:3px 0 0;min-height:30px}
+.calendar-week .project{padding:10px;min-height:0;gap:8px}
+.calendar-week .open-project{font-size:13px}
+.todo-card-title{display:flex;align-items:flex-start;gap:9px}
+.todo-card-title .open-project{flex:1;min-width:0}
+.todo-card .project-desc{white-space:pre-wrap;overflow-wrap:anywhere}
+.todo-card-selected{background:#f0f6ee;border-color:#7e9c82;box-shadow:0 0 0 1px #7e9c82}
+.todo-card.todo-complete .open-project{text-decoration:line-through;color:var(--muted)}
+.card-select{display:flex;align-items:center;justify-content:center;flex:none;min-width:22px;min-height:22px}
+.card-select input,.select-mode input{accent-color:var(--green);width:17px;height:17px;margin:0;cursor:pointer}
+.select-mode{display:flex;align-items:center;gap:8px;white-space:nowrap;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:white;font-size:13px;font-weight:550;color:var(--ink);cursor:pointer}
+.todo-bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#edf2eb;border:1px solid #dbe4d8;border-radius:11px;padding:8px 10px;margin:0 0 12px}
+.todo-bulk #selectedCount{font-size:13px;font-weight:600;margin-right:auto}
+.todo-bulk select{min-height:36px;max-width:240px;border:1px solid var(--line);background:white;border-radius:8px;padding:7px;color:var(--ink)}
+.todo-bulk .btn{min-height:36px}
+.today-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:8px;min-height:150px;padding:20px 13px;border:1px dashed #b9cbb6;border-radius:11px;color:#536e55}
+.today-empty-mark{font-size:25px;color:#7e9d7b}
+.today-empty strong{font-size:16px;line-height:1.35;font-weight:650;max-width:200px}
+@media(max-width:600px){.todo-board .column{flex-basis:252px;width:252px}.todo-board .todo-year{flex-basis:285px;width:285px}.todo-board .todo-unsorted-collapsed{flex-basis:42px;width:42px}.todo-bulk{gap:6px}.todo-bulk #selectedCount{margin-right:0}.todo-bulk select{flex:1;max-width:180px}}
